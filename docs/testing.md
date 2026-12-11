@@ -18,6 +18,11 @@ The RadioBerry's sample clock runs about 31 to 33 ppm fast against the
 Pi's: `rbcat` measures 48001.5 to 48001.6 RX frames per second at 48 ksps.
 `i2cdetect -y 1` with the PA5W V2 stacked finds no devices.
 
+## 10CL016
+
+The 10CL016 images receive and transmit on a 10CL016 board, on a Raspberry
+Pi 4 and on a Raspberry Pi 5. The figures below are from 10CL025 boards.
+
 ## Raspberry Pi 4
 
 - `ft8rx` on 20 m: 67 messages in three slots over Protocol 1 (18 856

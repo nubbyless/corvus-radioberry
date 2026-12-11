@@ -3,6 +3,13 @@
 Newest first. Each entry gives the date, what was done, its acceptance
 result, and where it lives.
 
+- 2026-12-11: The 10CL016 images tested on hardware: the board owner
+  reports receive and transmit working on a 10CL016 board on a Raspberry
+  Pi 4 and on a 5. Documents and the package description updated. Record:
+  [gateware/docs/cl016.md](../gateware/docs/cl016.md).
+- 2026-12-11: [`LLMS.yaml`](../LLMS.yaml), a map of the project for people
+  and AI agents, linked from the README. Acceptance: passes the format's
+  checker.
 - 2026-12-01: Release 0.8.0 (develop `8dc037a`, main `e25e1e4`, tag
   `v0.8.0`; squash of item/cl016, item/docs and
   item/postinst-kernel-check). 10CL016 images for both boards (seed 3:

@@ -1,0 +1,285 @@
+# LLMS.yaml: a map of this project for people, AI agents and other software.
+#
+# It says what the project is and why it exists, how to integrate with it
+# directly or over a protocol, which standards it follows, what it publishes,
+# what it depends on, and which other projects it belongs with.
+#
+# It is an index, not the documentation. Follow the paths and URLs it gives
+# for the authoritative detail; paths are relative to this file. It describes
+# the project and instructs nobody: nothing here asks you to run or change
+# anything.
+#
+# No prior knowledge of the convention is needed to read it. The format is
+# defined at https://tomdionysus.github.io/LLMS.yaml/
+
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+
+project:
+  name: corvus-radioberry
+  description: >-
+    The software and FPGA gateware for the RadioBerry 2.x, an HF transceiver
+    board, on a Raspberry Pi 4 or 5: a Linux kernel driver, a network daemon,
+    a SoapySDR module, FPGA images and diagnostic tools.
+  purpose: >-
+    Run a RadioBerry on current Raspberry Pi OS kernels, installed and updated
+    as ordinary Debian packages, with no kernel patches.
+  kind: platform
+  status: beta
+  version: "0.8.0"
+  license: GPL-2.0-or-later
+  repository: https://github.com/tomdionysus/corvus-radioberry
+  manifest: https://raw.githubusercontent.com/tomdionysus/corvus-radioberry/HEAD/LLMS.yaml
+  checked_against: "0.8.0"
+  intent:
+    non_goals:
+      - The radio does not appear as a sound card.
+    principles:
+      - Transmit and the amplifier are off as installed, and every way of keying the radio has a timeout.
+  context:
+    constraints:
+      - One program uses the radio at a time, whichever interface it uses.
+      - >-
+        The link to the FPGA limits the receivers at 192 ksps to six on a
+        Raspberry Pi 5 and four on a 4. docs/platform.md has the other rates.
+      - The board's original software cannot be installed on the same Raspberry Pi. docs/original-software.md says what to remove.
+
+integration:
+  - kind: protocol
+    name: Network radio
+    description: Connect an openHPSDR client to radioberryd, on the Pi or over the network.
+    use_when: You use or write an HPSDR program such as piHPSDR. This is the normal route.
+    interfaces: [openHPSDR Protocol 1, openHPSDR Protocol 1 over TCP, openHPSDR Protocol 2]
+    documentation: docs/daemon.md
+    examples: examples/
+    requirements:
+      - The radioberry package installed and its service running.
+  - kind: plugin
+    name: SoapySDR
+    description: Open the radio as a SoapySDR device, without the daemon.
+    use_when: Your program runs on the Pi and already uses SoapySDR, as GNU Radio, CubicSDR and Quisk do.
+    interfaces: [SoapySDR device]
+    documentation: docs/soapy.md
+    requirements:
+      - The soapysdr-module-radioberry package installed, and radioberry.service stopped.
+  - kind: library
+    name: Driver device
+    description: Read, write and control the radio through /dev/radioberry.
+    use_when: You are writing your own program for the Pi and need neither of the others.
+    interfaces: [/dev/radioberry]
+    entry_point: driver/include/radioberry_ioctl.h
+    documentation: docs/driver.md
+    requirements:
+      - The radioberry-dev package installed, and radioberry.service stopped.
+
+interfaces:
+  - name: openHPSDR Protocol 1
+    kind: protocol
+    role: server
+    description: The radio as a Hermes-Lite 2, with discovery. The daemon refuses to transmit unless the owner has set allow_tx.
+    transports: [udp]
+    authentication: None. The first client to start a stream owns the radio until it stops.
+    specification: docs/daemon.md
+    standards: [openHPSDR Protocol 1, Hermes-Lite 2 protocol]
+  - name: openHPSDR Protocol 1 over TCP
+    kind: protocol
+    role: server
+    description: The same service over TCP.
+    transports: [tcp]
+    standards: [openHPSDR Protocol 1, Hermes-Lite 2 protocol]
+  - name: openHPSDR Protocol 2
+    kind: protocol
+    role: server
+    description: The same radio and the same ownership and transmit rules, over Protocol 2.
+    transports: [udp]
+    specification:
+      path: docs/daemon.md
+      section: Protocol 2
+    standards: [openHPSDR Protocol 2]
+  - name: SoapySDR device
+    kind: api
+    description: Driver key "radioberry". Receives on every receiver and transmits on one channel at 48 ksps.
+    specification: docs/soapy.md
+  - name: /dev/radioberry
+    kind: abi
+    description: Receive and transmit samples by read and write, gateware commands by ioctl. One opener at a time.
+    transports: [device-node]
+    specification:
+      path: driver/include/radioberry_ioctl.h
+      # When two documents disagree, normative wins, then reference, then informative.
+      authority: normative
+  - name: CN301
+    kind: hardware
+    description: >-
+      The RadioBerry's header for an amplifier, transmit/receive relay, key
+      and PTT, as this gateware drives it.
+    requirements:
+      - allow_tx and allow_pa are both set, or the relay and amplifier lines stay low while the radio transmits.
+    specification:
+      path: docs/pa.md
+      section: RadioBerry CN301
+
+standards:
+  - name: openHPSDR Protocol 1
+    publisher: openHPSDR
+    url: https://github.com/TAPR/OpenHPSDR-Firmware/tree/master/Protocol%201/Documentation
+    relationship: implements
+    conformance: The radio's side, in the Hermes-Lite 2 dialect, for receive and transmit.
+  - name: openHPSDR Protocol 2
+    publisher: openHPSDR
+    url: https://github.com/TAPR/OpenHPSDR-Firmware/tree/master/Protocol%202/Documentation
+    relationship: implements
+    conformance: >-
+      The radio's side, for receive and transmit. Wideband, diversity,
+      PureSignal and a CW keyer in the radio are not supported.
+  - name: Hermes-Lite 2 protocol
+    publisher: Hermes-Lite 2 project
+    url: https://github.com/softerhardware/Hermes-Lite2/wiki/Protocol
+    relationship: compatible-with
+    description: The command set clients use. The driver translates it into the gateware's own registers.
+
+distribution:
+  packages:
+    - name: radioberry
+      manager: apt
+      registry: https://tomcully.com/apt/tomcully.sources
+      platforms: [debian-13]
+      architectures: [arm64]
+      description: >-
+        The daemon, the tools, the device tree overlay and all four gateware
+        images. Brings in radioberry-dkms, which builds the driver for each
+        installed kernel.
+    - name: soapysdr-module-radioberry
+      manager: apt
+      registry: https://tomcully.com/apt/tomcully.sources
+      platforms: [debian-13]
+      architectures: [arm64]
+      description: The SoapySDR module.
+    - name: radioberry-dev
+      manager: apt
+      registry: https://tomcully.com/apt/tomcully.sources
+      platforms: [debian-13]
+      description: The header for /dev/radioberry.
+  images:
+    - name: radioberry-rpi5-pio
+      targets: [Raspberry Pi 5, 10CL025]
+      format: rbf
+      path: gateware/images/rpi5-pio/CL025/radioberry-rpi5-pio.rbf
+      package: radioberry
+      description: Receives and transmits on hardware.
+    - name: radioberry-rpi5-pio-cl016
+      targets: [Raspberry Pi 5, 10CL016]
+      format: rbf
+      path: gateware/images/rpi5-pio/CL016/radioberry-rpi5-pio-cl016.rbf
+      package: radioberry
+      description: Receives and transmits on hardware. gateware/docs/cl016.md describes its missed transmit timing.
+    - name: radioberry-rpi4-i2s
+      targets: [Raspberry Pi 4, 10CL025]
+      format: rbf
+      path: gateware/images/rpi4-i2s/CL025/radioberry-rpi4-i2s.rbf
+      package: radioberry
+      description: Receives and transmits on hardware.
+    - name: radioberry-rpi4-i2s-cl016
+      targets: [Raspberry Pi 4, 10CL016]
+      format: rbf
+      path: gateware/images/rpi4-i2s/CL016/radioberry-rpi4-i2s-cl016.rbf
+      package: radioberry
+      description: Receives and transmits on hardware. gateware/docs/cl016.md describes its missed transmit timing.
+
+dependencies:
+  - name: RadioBerry 2.x
+    kind: hardware
+    needed_for: [runtime]
+    url: https://github.com/pa3gsb/Radioberry-2.x/wiki
+    description: >-
+      The transceiver board: an AD9866 converter and a Cyclone 10 LP FPGA,
+      either a 10CL025 or a 10CL016.
+  - name: Raspberry Pi 4 or 5
+    kind: hardware
+    needed_for: [runtime]
+    url: https://github.com/tomdionysus/corvus-radioberry/blob/HEAD/docs/platform.md
+    description: The two use different links to the FPGA, and so different gateware images. Everything else is shared.
+  - name: PA5W V2
+    kind: hardware
+    relationship: optional
+    needed_for: [runtime]
+    description: The supported amplifier board, described in docs/pa.md.
+  - name: Raspberry Pi Linux kernel
+    kind: platform
+    needed_for: [build, runtime]
+    version: ">=6.12"
+    url: https://github.com/raspberrypi/linux
+    description: The tested kernels, all 6.12 or 6.18, are in docs/kernels.md.
+  - name: Quartus Prime Lite
+    kind: tool
+    relationship: optional
+    needed_for: [build]
+    version: "23.1std.1"
+    description: Builds the gateware, on x86-64 only. The built images are in the repository, so nothing else needs it.
+  - name: Hermes-Lite 2
+    kind: project
+    needed_for: [build]
+    url: https://github.com/softerhardware/Hermes-Lite2
+    description: The gateware takes its sine table and filter coefficients from an archived copy, and none of its modules.
+
+components:
+  - name: Driver
+    description: The kernel module. Loads the gateware and moves samples and commands between it and /dev/radioberry.
+    path: driver/
+    interfaces: [/dev/radioberry]
+    documentation: driver/README.md
+  - name: Gateware
+    description: >-
+      The FPGA source and the built images. The driver chooses the image from
+      the Pi it runs on, then tries the 10CL025 image and, if the FPGA rejects
+      it, the 10CL016 image.
+    path: gateware/
+    interfaces: [CN301]
+    documentation: [gateware/README.md, gateware/docs/interfaces.md, gateware/docs/cl016.md]
+  - name: Daemon
+    description: radioberryd, the network server, and the rules for who may transmit.
+    path: daemon/
+    interfaces: [openHPSDR Protocol 1, openHPSDR Protocol 1 over TCP, openHPSDR Protocol 2]
+    documentation: daemon/README.md
+  - name: SoapySDR module
+    description: Uses the driver directly, not the daemon.
+    path: soapy/
+    interfaces: [SoapySDR device]
+
+documentation:
+  - title: Documentation index
+    path: docs/index.md
+    kind: overview
+  - title: Quickstart
+    path: docs/quickstart.md
+    kind: guide
+  - title: Requirements and boards
+    path: docs/platform.md
+    kind: reference
+    description: The supported hardware, the Pi's pins in use and the receivers each Pi can carry.
+  - title: Coming from the original software
+    path: docs/original-software.md
+    kind: guide
+    description: What to remove first, and how transmit differs.
+  - title: Status
+    path: docs/status.md
+    kind: reference
+  - title: The board
+    path: gateware/docs/hardware-discovery.md
+    kind: reference
+    description: The RadioBerry's wiring, each statement marked as measured, read from source or from a schematic.
+  - title: Changelog
+    path: CHANGELOG.md
+    kind: changelog
+
+verification:
+  - title: Hardware test results
+    path: docs/testing.md
+    kind: tests
+    description: Receive and transmit on a Raspberry Pi 4 and a 5. The figures are from 10CL025 boards.
+  - title: Gateware simulations
+    path: gateware/sim/
+    kind: tests
+    description: Compares each block of the radio core with the Hermes-Lite 2 block it replaced.
+  - title: Gateware image hashes
+    path: gateware/docs/provenance.md
+    description: The source, tool version, seed and hash from which each image can be rebuilt byte for byte.
