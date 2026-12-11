@@ -3,6 +3,14 @@
 Changes per released version, newest first. Versions are git tags; the
 packages carry the same number.
 
+## Unreleased
+
+- The 10CL016 images of 0.8.0, unchanged, receive and transmit on a
+  10CL016 board on a Raspberry Pi 4 and on a 5
+  ([CL016](gateware/docs/cl016.md)). The package description names both
+  FPGAs.
+- [`LLMS.yaml`](LLMS.yaml): a map of the project for people and AI agents.
+
 ## 0.8.0 - 2026-11-30
 
 - Documentation: `allow_pa` also gates the T/R lines on CN301 pins 3 and

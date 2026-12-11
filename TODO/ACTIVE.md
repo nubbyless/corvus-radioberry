@@ -13,14 +13,22 @@ item is removed from here and recorded at the top of
   their own registers and the driver translates clients' Hermes-Lite 2
   commands; one image per board (`rpi5-pio`, `rpi4-i2s`) for each FPGA,
   the driver loading the 10CL025 image and falling back to the 10CL016
-  image (untested on a 10CL016, section 2); the optional SoapySDR module;
+  image; all four receive and transmit on hardware; the optional SoapySDR module;
   DKMS skips kernels older than 6.12, and the install says when no driver
   was built for the running kernel.
 - Planned, not started: transmit predistortion in the gateware
   ([2026-11-20-dpd.md](2026-11-20-dpd.md)). Its first stage is a bench
   measurement with the board owner; nothing else starts before it.
+- Hardware at hand: one radio Pi, the Raspberry Pi 4. The Raspberry Pi 5
+  test machine is no longer available, so items that need one wait for
+  another.
+
+## Resume here
+
+- In progress: nothing.
+- Next: any section 2 measurement that the Raspberry Pi 4 can make.
 - Waiting on the board owner: the stage 0 bench session of the
-  predistortion plan; the PA HAT bias of the board on the Pi 5 (shelved).
+  predistortion plan.
 
 ## Standing decisions
 
@@ -58,7 +66,7 @@ item is removed from here and recorded at the top of
 - CL016 (board owner, 2026-11-29): six receivers (the receive filter's
   sample memories split by depth, `FIR_MAX_DEPTH 256`), images for both boards;
   the driver loads the 10CL025 image and falls back to the 10CL016 image
-  when the FPGA rejects it; an external tester builds from the branch. The
+  when the FPGA rejects it. The
   CL016 ships with its AD9866 TX timing miss documented (board owner,
   2026-11-08).
 - The daemon assumes nothing about the image: gateware details (FIFO
@@ -67,6 +75,9 @@ item is removed from here and recorded at the top of
   specific test, with the dummy load and amplifier state confirmed. Any
   PTT is a transmission. Transmit code is proved first against fakes and
   in loopback.
+- The FPGA registers and the pins between the Pi and the FPGA are internal
+  to this project, so they can change between releases; `LLMS.yaml` does
+  not list them as interfaces (board owner, 2026-12-11).
 - Names: daemon `radioberryd`, unit `radioberry.service`, config
   `/etc/radioberry/config.yaml`, module `radioberry.ko`, C++ namespace
   `radioberry`, tools `rbprobe`, `rbcat`, `rbctl`, `p1probe`, `p2probe`.
@@ -158,15 +169,6 @@ item is removed from here and recorded at the top of
       or a tighter specification with a tool of this project's, in C++.
       Acceptance: the response measured against the original's; the
       board owner decides.
-- [ ] CL016 variant, released in 0.8.0 untested on a 10CL016: images for
-      both boards (six receivers, three seeds each), the driver's fallback,
-      packaging and `rbprobe`; on 10CL025 boards the driver checked on both
-      Pis (the 10CL025 image loads first, a 10CL016 image is rejected
-      cleanly, FT8 receive over both protocols on the Pi 4). Acceptance,
-      by the external tester on a CL016 board: the
-      driver logs the CL016 image configured, `rbprobe` exits 0, and FT8
-      receive decodes; transmit only after that, with a separate
-      go-ahead. Record: [gateware/docs/cl016.md](../gateware/docs/cl016.md).
 
 ## 3. Kernel driver remainder (`driver/`)
 
@@ -242,13 +244,3 @@ Transmit items each need the board owner's go-ahead at the time.
       cause found, or a repeat caught with the TX audio level, the image
       counters and receive stalls logged together.
 - [ ] SparkSDR and Quisk receive and tune via Protocol 1.
-
-## 9. Development Pi (Pi 5)
-
-- [ ] Wi-Fi background scans: while associated, the Pi 5 scans every
-      33.7 s for 3.65 s, which stalls UDP to a Wi-Fi client for about
-      130 ms at a time ([docs/testing.md](../docs/testing.md)). Stop the
-      scans (for example by locking the connection to the access point's
-      BSSID), with a rollback in place since Wi-Fi is the Pi's only link;
-      the board owner's decision. Acceptance: RX packet lateness to a
-      Wi-Fi client under 10 ms at p99.9 over 60 s.

@@ -26,7 +26,7 @@ Open work on them is listed in
 | 1.4 | AD9866 bus constraints come from the datasheet and board skew | Input and output delays are taken from the Hermes-Lite 2 constraints. The TX hold model (0 ns) is looser than the datasheet's 1.5 ns; `tools/worst.sh` reports every TX pin's hold under 1.5 ns in the fast model on each build | no |
 | 1.5 | No unconstrained paths go unexplained | Not counted | no |
 | 1.6 | Timing reports are kept with each release | Kept in the build directory, not with the release | no |
-| 1.7 | CL016 timing closes | Both 10CL016 images meet setup and hold on every receive clock at every corner over three seeds; the AD9866 transmit bus misses setup by 3.23 ns ([cl016.md](cl016.md)). Untested on hardware | no |
+| 1.7 | CL016 timing closes | Both 10CL016 images meet setup and hold on every receive clock at every corner over three seeds; the AD9866 transmit bus misses setup by 3.23 ns ([cl016.md](cl016.md)). Both images transmit on hardware | no |
 | 2.1 | A receiver-count change must not stop the stream | Neither image ever clears a FIFO; on the Pi 5 the receive FIFO's read side runs on the Pi's own clock. Simulation: in order across 2 to 3 receivers with the clock running, 3 to 1 with it held, and program restarts mid-value. Hardware: `rbdrivertest` passes on both boards | yes |
 | 2.2 | No samples of a removed receiver reach clients after a change | The frame index restarts at a change and the driver delivers nothing until two clean frames of the new layout have arrived | yes |
 | 2.3 | Every transition is tested, including rapid ones, with no RX clock hold in the driver | The driver no longer holds the RX clock. 2 to 3 and 3 to 1 in simulation; not every pair, not back-to-back, no hardware stress run | no |

@@ -8,8 +8,8 @@
 
 A self-contained software stack for the
 [RadioBerry 2.x HF transceiver HAT](https://github.com/pa3gsb/Radioberry-2.x/wiki)
-on a Raspberry Pi 4 or 5 with a 10CL025 FPGA (or a 10CL016, untested on
-hardware: [CL016](gateware/docs/cl016.md)):
+on a Raspberry Pi 4 or 5 with a 10CL025 or
+10CL016 FPGA:
 
 | Component | What it is |
 |---|---|
@@ -66,10 +66,14 @@ All documentation: [docs/index.md](docs/index.md). What works and what
 doesn't yet: [docs/status.md](docs/status.md). Changes per version:
 [CHANGELOG.md](CHANGELOG.md).
 
+## Project map
+
+[`LLMS.yaml`](LLMS.yaml) describes this project for people and for AI
+agents: what it is, how to integrate with it, the standards it follows and
+where the documentation is.
+
 ## Roadmap
 
-- The CL016 gateware ([CL016](gateware/docs/cl016.md)) needs testing on a
-  CL016 RadioBerry: receive first, then transmit.
 - An external review of the gateware lists what would make it more
   reliable, observable and numerically careful; the
   [gateware review](gateware/docs/review.md) has each finding and how far

@@ -60,8 +60,8 @@ version, source and seed reproduce an image byte for byte.
 
 The 10CL025 images are the seeds tested on their boards (receive, keyed
 runs into a dummy load, an FT8 contact), rebuilt at the release commit
-byte for byte. The 10CL016 images are untested on hardware
-([cl016.md](cl016.md)).
+byte for byte. The 10CL016 images receive and transmit on
+a 10CL016 board ([cl016.md](cl016.md)).
 
 The 10CL025 images were also checked with this project's own toolchain,
 Miach: its bitstream writer reproduces each byte for byte, every

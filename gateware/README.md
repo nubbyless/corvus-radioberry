@@ -14,9 +14,8 @@ committed.
 
 Both radio images control the board through the same framed SPI protocol
 (8-byte frames with a CRC) and the same registers, and receive with six
-receivers and transmit with one. The 10CL016 images are untested on
-hardware and their AD9866 transmit bus misses timing
-([docs/cl016.md](docs/cl016.md)).
+receivers and transmit with one. The 10CL016 images' AD9866 transmit
+bus misses its setup timing ([docs/cl016.md](docs/cl016.md)).
 
 ## Source
 

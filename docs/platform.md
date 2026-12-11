@@ -7,8 +7,8 @@
 - RadioBerry 2.x HAT: AD9866 front end, 0 to 30 MHz, with an Intel
   Cyclone 10 LP 10CL025 FPGA (marked `10CL025YE144C8G`) or 10CL016
   (`10CL016YE144C8G`). Each FPGA has its own image, both with six
-  receivers; the driver picks the one the FPGA accepts. The 10CL016 images
-  are untested on hardware ([CL016](../gateware/docs/cl016.md)).
+  receivers; the driver picks the one the FPGA accepts
+  ([CL016](../gateware/docs/cl016.md)).
 - Optional: the AURSINC "RadioBerry Preamp Board V2" (PCB marked PA5W V2)
   stacked on the RadioBerry, 1.5 to 3.5 W output ([PA5W V2](pa.md)).
 

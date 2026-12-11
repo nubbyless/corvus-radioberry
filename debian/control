@@ -38,9 +38,10 @@ Description: RadioBerry 2.x HF transceiver on the Raspberry Pi 4 or 5
  radioberry.service. Transmit and the PA are off as installed; see
  /etc/radioberry/config.yaml.
  .
- Also included: the RadioBerry gateware (one image for the Raspberry Pi 5,
- one for the Pi 4, for the 10CL025 FPGA, built from source), the device
- tree overlay, and the tools rbprobe, rbcat, rbctl, p1probe and p2probe.
+ Also included: the RadioBerry gateware (an image for each of the Raspberry
+ Pi 4 and 5 with each of the 10CL025 and 10CL016 FPGAs, built from source),
+ the device tree overlay, and the tools rbprobe, rbcat, rbctl, p1probe and
+ p2probe.
  The kernel driver is in radioberry-dkms.
 
 Package: radioberry-dkms
