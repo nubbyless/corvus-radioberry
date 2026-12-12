@@ -38,7 +38,8 @@ TODO/      ACTIVE.md (open work), COMPLETED.md (done work), and the plans and no
 - [tools/ci-pi.sh](tools/ci-pi.sh) is the merge gate. On the Pi it runs
   the format check ([tools/check-format.sh](tools/check-format.sh),
   clang-format 19), the SPDX check
-  ([tools/check-spdx.sh](tools/check-spdx.sh)), the kernel's `checkpatch.pl`
+  ([tools/check-spdx.sh](tools/check-spdx.sh)), the version string check
+  ([tools/check-version.sh](tools/check-version.sh)), the kernel's `checkpatch.pl`
   over the driver (no errors or warnings; set `CHECKPATCH` if it is not in
   the kernel build tree's `scripts/`), `sparse` over the driver through
   kbuild (no output), the release, sanitizer

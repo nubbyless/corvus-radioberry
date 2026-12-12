@@ -80,6 +80,9 @@ sh tools/check-format.sh
 step "SPDX headers"
 sh tools/check-spdx.sh
 
+step "version string"
+sh tools/check-version.sh
+
 kernel_sources="driver/kernel/radioberry.c driver/kernel/rb_logic.h driver/kernel/rb_pio.h
     driver/kernel/rb_frame.h driver/include/radioberry_ioctl.h"
 kbuild=/lib/modules/$(uname -r)/build
@@ -208,4 +211,4 @@ else
 fi
 
 echo
-echo "== ci-pi: all checks passed ($(git describe --tags --always --dirty 2>/dev/null || echo unknown))"
+echo "== ci-pi: all checks passed ($(sh tools/version.sh 2>/dev/null || echo unknown))"

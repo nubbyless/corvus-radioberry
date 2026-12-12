@@ -10,6 +10,12 @@ packages carry the same number.
   ([CL016](gateware/docs/cl016.md)). The package description names both
   FPGAs.
 - [`LLMS.yaml`](LLMS.yaml): a map of the project for people and AI agents.
+- Version string: a build from source counts from the newest release tag
+  in the history (`tools/version.sh`); a build of 0.8.0 from `main`
+  reported `v0.6.1-9-ge25e1e4`. Packages built from a tag were right.
+- Documentation and the installed config: `frequency_ppm: 22.9` is one
+  board's figure; every board needs its own
+  ([Frequency calibration](docs/calibration.md)).
 
 ## 0.8.0 - 2026-11-30
 

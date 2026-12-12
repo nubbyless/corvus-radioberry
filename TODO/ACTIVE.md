@@ -27,6 +27,11 @@ item is removed from here and recorded at the top of
 
 - In progress: nothing.
 - Next: any section 2 measurement that the Raspberry Pi 4 can make.
+- Waiting on a user (Raspberry Pi 4, 10CL016, piHPSDR): choppy receive
+  audio after a cold boot, cleared by a soft reboot. A reply asking for
+  `rbcat` with the driver's debug on in both states is drafted for the
+  board owner to send; the answer decides whether
+  it is the board at power-up, the link or the client.
 - Waiting on the board owner: the stage 0 bench session of the
   predistortion plan.
 
@@ -36,9 +41,8 @@ item is removed from here and recorded at the top of
 - Unit tests on every component with 100% line coverage, enforced by the
   coverage build; kernel module logic compiled into a userspace test
   binary. Catch2 v3, gcov with lcov reports, ASan and UBSan test builds.
-- Testing effort: each test once; a repeat needs a reason (a flaky test,
-  odd behaviour). ASan, TSan and the full CI run for releases, not for
-  every commit.
+- Testing effort: each test once; a repeat needs a stated reason. ASan,
+  TSan and the full CI run for releases, not for every commit.
 - Dependencies from Debian trixie packages only: catch2, libyaml-cpp-dev,
   nlohmann-json3-dev, libspdlog-dev, libliquid-dev, libgpiod-dev,
   libi2c-dev, libsystemd-dev.
@@ -106,8 +110,19 @@ item is removed from here and recorded at the top of
 - Code style: clang-format 19, Google base, 4-space indent, 100 columns;
   `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`. The kernel
   module and ABI header use kernel style and are not clang-formatted.
-- Version string from `git describe`, embedded at configure time; the
-  driver's version string follows the release.
+- Version string from `tools/version.sh` (the newest release tag in the
+  history, as `git describe` writes it), embedded at configure time and
+  used by the package build; plain `git describe` named an older release
+  on `main` after merges (a source build of 0.8.0 reported
+  `v0.6.1-9-ge25e1e4`). The driver's version string follows the release.
+- Installed `frequency_ppm: 22.9` stays the default (board owner,
+  2026-12-12); it is one board's figure, so the docs say every board must
+  be calibrated.
+- Tests run once. A race or timing fault is found by reading the code and
+  shown by a test that forces it (fails without the fix, passes with it);
+  where it cannot be forced, the missing seam is the work. Rerunning a
+  suite many times to catch a failure is not accepted (board owner,
+  2026-12-11).
 
 ## 2. Gateware (`gateware/`, `driver/`)
 
@@ -223,10 +238,10 @@ item is removed from here and recorded at the top of
 
 - [ ] One SoapySDR module test failed once (1 of 45 cases, 1 assertion)
       in a run on a build Pi under another session's -j4 load,
-      2026-11-20; which case was not captured. 33 further full runs and
-      100 runs of each new jack keying case passed. Acceptance: the case
-      found (run the suite under load with `--durations yes` and keep the
-      output) and made independent of timing.
+      2026-11-20; which case was not captured. Acceptance: the
+      timing-dependent case found by reading the tests (waits on wall-clock
+      time rather than on an event), and a test that forces the failing
+      order, failing before the fix and passing after it.
 
 ## 8. Hardware validation
 

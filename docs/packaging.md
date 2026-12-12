@@ -40,8 +40,10 @@ only) with the unit tests, and moves the packages to `build-deb/`.
 without the SoapySDR module and without its build dependency
 (`apt build-dep --build-profiles pkg.radioberry.nosoapy ./`).
 
-The version comes from `git describe`: tag `v0.2.0` gives `0.2.0`, a build
-three commits after it `0.2.0+git3.gaff2d9d`, which sorts after `0.2.0` and
+The version comes from
+[tools/version.sh](https://github.com/tomdionysus/corvus-radioberry/blob/main/tools/version.sh),
+which counts from the newest release tag in the history: tag `v0.2.0`
+gives `0.2.0`, a build three commits after it `0.2.0+git3.gaff2d9d`, which sorts after `0.2.0` and
 before `0.2.1`. A build with uncommitted changes ends in `.dirty`.
 
 ## Installing

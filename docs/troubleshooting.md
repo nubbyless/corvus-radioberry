@@ -64,7 +64,9 @@ one address only.
 
 ## Signals are off frequency
 
-Set `frequency_ppm` for your board
+The installed `frequency_ppm: 22.9` is one board's figure; on a board
+whose clock is accurate it puts signals about 229 Hz out at 10 MHz. Measure
+and set your board's own figure
 ([Frequency calibration](calibration.md)).
 
 ## Dropouts over Wi-Fi

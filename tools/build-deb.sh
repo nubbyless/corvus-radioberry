@@ -5,7 +5,7 @@
 # soapysdr-module-radioberry) on a Raspberry Pi 5 running Raspberry Pi OS
 # (trixie, arm64); without SoapySDR's headers, set
 # DEB_BUILD_PROFILES=pkg.radioberry.nosoapy for the first three. The version
-# comes from `git describe`: v0.2.0 gives 0.2.0, and a build 5 commits later
+# comes from tools/version.sh: v0.2.0 gives 0.2.0, and a build 5 commits later
 # 0.2.0+git5.gabc1234, which sorts after 0.2.0 and before 0.2.1. The
 # packages are written to build-deb/.
 #
@@ -15,7 +15,7 @@ set -eu
 top=$(git rev-parse --show-toplevel)
 cd "$top"
 
-describe=$(git describe --tags --match 'v[0-9]*' --dirty)
+describe=$(sh tools/version.sh)
 version=$(echo "${describe#v}" | sed -E 's/-([0-9]+)-g([0-9a-f]+)/+git\1.g\2/; s/-dirty$/.dirty/')
 
 cat >debian/changelog <<END
