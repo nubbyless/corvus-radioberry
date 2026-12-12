@@ -13,7 +13,7 @@ item is removed from here and recorded at the top of
   their own registers and the driver translates clients' Hermes-Lite 2
   commands; one image per board (`rpi5-pio`, `rpi4-i2s`) for each FPGA,
   the driver loading the 10CL025 image and falling back to the 10CL016
-  image; all four receive and transmit on hardware; the optional SoapySDR module;
+  image; the 10CL025 images receive and transmit on hardware, and users report the same for the 10CL016 images (no 10CL016 board here); the optional SoapySDR module;
   DKMS skips kernels older than 6.12, and the install says when no driver
   was built for the running kernel.
 - Planned, not started: transmit predistortion in the gateware
@@ -28,10 +28,13 @@ item is removed from here and recorded at the top of
 - In progress: nothing.
 - Next: any section 2 measurement that the Raspberry Pi 4 can make.
 - Waiting on a user (Raspberry Pi 4, 10CL016, piHPSDR): choppy receive
-  audio after a cold boot, cleared by a soft reboot. A reply asking for
-  `rbcat` with the driver's debug on in both states is drafted for the
-  board owner to send; the answer decides whether
-  it is the board at power-up, the link or the client.
+  audio after a cold boot, cleared by a soft reboot; not seen on 10CL025
+  boards on either Pi, and this project has no 10CL016 board, so the
+  10CL016 image is a suspect. Asked for: `rbcat` with the driver's debug
+  on in both states (board at power-up, link or client); the kernel log's
+  image-load lines from both boots (under `fpga=auto` a cold boot first
+  has the 10CL025 image rejected); then, if needed, a cold boot with
+  `fpga=cl016`, and a gateware `reload` in place of the soft reboot.
 - Waiting on the board owner: the stage 0 bench session of the
   predistortion plan.
 
@@ -72,7 +75,8 @@ item is removed from here and recorded at the top of
   the driver loads the 10CL025 image and falls back to the 10CL016 image
   when the FPGA rejects it. The
   CL016 ships with its AD9866 TX timing miss documented (board owner,
-  2026-11-08).
+  2026-11-08). The project has no 10CL016 board: its results are users'
+  reports, and the docs say so (board owner, 2026-12-12).
 - The daemon assumes nothing about the image: gateware details (FIFO
   sizes, latencies) belong to the gateware and the driver.
 - No transmit test without the board owner's explicit permission for that

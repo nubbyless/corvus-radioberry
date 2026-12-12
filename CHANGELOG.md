@@ -5,9 +5,9 @@ packages carry the same number.
 
 ## Unreleased
 
-- The 10CL016 images of 0.8.0, unchanged, receive and transmit on a
-  10CL016 board on a Raspberry Pi 4 and on a 5
-  ([CL016](gateware/docs/cl016.md)). The package description names both
+- Users report that the 10CL016 images of 0.8.0, unchanged, receive and
+  transmit on 10CL016 boards on a Raspberry Pi 4 and on a 5; this project
+  has no 10CL016 board to test on ([CL016](gateware/docs/cl016.md)). The package description names both
   FPGAs.
 - [`LLMS.yaml`](LLMS.yaml): a map of the project for people and AI agents.
 - Version string: a build from source counts from the newest release tag

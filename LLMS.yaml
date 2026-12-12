@@ -171,7 +171,7 @@ distribution:
       format: rbf
       path: gateware/images/rpi5-pio/CL016/radioberry-rpi5-pio-cl016.rbf
       package: radioberry
-      description: Receives and transmits on hardware. gateware/docs/cl016.md describes its missed transmit timing.
+      description: Users report it receiving and transmitting; the project has no 10CL016 board to test on. gateware/docs/cl016.md describes its missed transmit timing.
     - name: radioberry-rpi4-i2s
       targets: [Raspberry Pi 4, 10CL025]
       format: rbf
@@ -183,7 +183,7 @@ distribution:
       format: rbf
       path: gateware/images/rpi4-i2s/CL016/radioberry-rpi4-i2s-cl016.rbf
       package: radioberry
-      description: Receives and transmits on hardware. gateware/docs/cl016.md describes its missed transmit timing.
+      description: Users report it receiving and transmitting; the project has no 10CL016 board to test on. gateware/docs/cl016.md describes its missed transmit timing.
 
 dependencies:
   - name: RadioBerry 2.x
