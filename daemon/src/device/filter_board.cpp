@@ -42,6 +42,7 @@ public:
         }
         if (write_reg(fd_, kGpio, value)) {
             last_ = value;
+            spdlog::debug("filter board: 0x{:02x}", value);
         } else {
             spdlog::warn("filter board at 0x20: write of 0x{:02x} failed: {}", value,
                          std::strerror(errno));
