@@ -5,6 +5,12 @@ packages carry the same number.
 
 ## Unreleased
 
+- The daemon drives an N2ADR filter board (an MCP23008 at I2C address
+  0x20 on `/dev/i2c-1`): it opens the board at start and sends it the
+  client's Protocol 1 register 0x00 open-collector and Rx-antenna bits the
+  way a Hermes-Lite 2 does, so the client's filter selection switches the
+  board's relays ([radioberryd](docs/daemon.md#filter-board)). The service
+  gets the `i2c` group and `/dev/i2c-1`.
 - Driver: after each gateware load it reads back AD9866 register 0x04,
   which sets the radio's 76.8 MHz clock, logs it, and repairs a wrong
   value (the AD9866 start-up again, then the gateware again). A user's

@@ -2,8 +2,9 @@
 #
 # radioberryd as a service: unprivileged, with only the capabilities its
 # real-time threads (CAP_SYS_NICE) and locked memory (CAP_IPC_LOCK) need.
-# Options are in @RADIOBERRY_CONFIG_FILE@. It stops when /dev/radioberry
-# goes (the driver unloaded) and restarts after a failure.
+# The i2c group is the N2ADR filter board's bus (/dev/i2c-1). Options are in
+# @RADIOBERRY_CONFIG_FILE@. It stops when /dev/radioberry goes (the driver
+# unloaded) and restarts after a failure.
 
 [Unit]
 Description=RadioBerry radio daemon (openHPSDR Protocol 1 and 2)
@@ -15,6 +16,7 @@ Type=simple
 ExecStart=@RADIOBERRYD@ --config @RADIOBERRY_CONFIG_FILE@
 User=radioberry
 Group=radioberry
+SupplementaryGroups=i2c
 AmbientCapabilities=CAP_SYS_NICE CAP_IPC_LOCK
 CapabilityBoundingSet=CAP_SYS_NICE CAP_IPC_LOCK
 NoNewPrivileges=yes
@@ -23,6 +25,7 @@ Restart=on-failure
 RestartSec=2
 DevicePolicy=closed
 DeviceAllow=/dev/radioberry rw
+DeviceAllow=/dev/i2c-1 rw
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes

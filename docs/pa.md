@@ -26,6 +26,10 @@ software.
 - No switched multi-band low-pass filter bank is visible; any real LPF has
   to be external.
 
+An N2ADR filter board is separate from this PA and is supported: the
+daemon drives its MCP23008 on `/dev/i2c-1` at address 0x20
+([Filter board](daemon.md#filter-board)).
+
 | Marking | Meaning |
 |---|---|
 | RB_RX, RB_TX (SMA, left edge) | cabled to the RadioBerry RX in and TX out |

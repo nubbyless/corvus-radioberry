@@ -18,6 +18,10 @@
 #include "session.hpp"
 #include "tx_policy.hpp"
 
+namespace radioberry::daemon {
+class FilterBoard;
+}
+
 namespace radioberry::daemon::p1 {
 
 using daemon::Peer;
@@ -59,7 +63,8 @@ struct ServerCounters {
 class Server {
 public:
     Server(Identity identity, Control& control, SpscRing<TxBlock>& tx, Session& session,
-           TxPolicy& policy, std::function<GatewareStatus()> status, Link& link);
+           TxPolicy& policy, std::function<GatewareStatus()> status, Link& link,
+           daemon::FilterBoard* filter = nullptr);
 
     // Address 0x0f bit 24: CWX enable, as the HL2 reads it.
     static constexpr std::uint8_t kCwConfig = 0x0f;
@@ -97,6 +102,7 @@ private:
     TxPolicy& policy_;
     std::function<GatewareStatus()> status_;
     Link& link_;
+    daemon::FilterBoard* filter_ = nullptr;
 
     mutable std::mutex mutex_;
     bool running_ = false;

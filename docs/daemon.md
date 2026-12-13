@@ -48,6 +48,17 @@ A BOOL is `true`, `on`, `yes`, `false`, `off` or `no`; a boolean option
 given with no value means true (`--no-realtime` turns real-time off). An
 unknown key or a value out of range is an error.
 
+## Filter board
+
+An N2ADR filter board (an MCP23008 at I2C address 0x20 on `/dev/i2c-1`)
+is optional. At start the daemon opens it, sets every pin as an output and
+low, and from then sends it the client's register 0x00 control byte the
+way a Hermes-Lite 2 does: the open-collector outputs (`DATA[23:17]` of
+register 0x00) as bits 6 to 0 and the Rx-antenna bit (`DATA[13]`) as bit 7.
+The client's filter selection then switches the board's relays. Without a
+board the daemon logs that at start and runs unchanged; the service has
+the `i2c` group and `/dev/i2c-1` for it. This is Protocol 1 only for now.
+
 ## Sessions and transmit
 
 - The first client to start a stream owns the radio; others are ignored

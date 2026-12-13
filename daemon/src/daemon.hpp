@@ -6,11 +6,13 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <span>
 #include <string>
 
+#include "device/filter_board.hpp"
 #include "device/service.hpp"
 #include "net.hpp"
 #include "p1/server.hpp"
@@ -106,6 +108,8 @@ private:
     DeviceService service_;
     TxPolicy policy_;
     Network network_;
+    // The N2ADR filter board on the I2C bus, if one answers; null otherwise.
+    std::unique_ptr<FilterBoard> filter_;
     p1::Server server_;
     p2::Network p2_network_;
     p2::Server p2_server_;

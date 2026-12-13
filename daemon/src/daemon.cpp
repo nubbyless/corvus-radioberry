@@ -75,13 +75,14 @@ Daemon::Daemon(Device& device, const DaemonOptions& options)
                            })),
       policy_(service_.control(), session_, with_tx_available(options.tx, device)),
       network_(options.address, options.port),
+      filter_(open_n2adr()),
       server_(
           identity_, service_.control(), service_.tx(), session_, policy_,
           [this] {
               const DeviceSnapshot s = service_.snapshot();
               return p1::GatewareStatus{s.cw_or_ptt, s.external_cw_key};
           },
-          network_),
+          network_, filter_.get()),
       p2_network_(options.address, options.port, identity_.receivers,
                   [this](const Peer& to, std::span<const std::uint8_t> bytes) {
                       network_.send(to, bytes);
