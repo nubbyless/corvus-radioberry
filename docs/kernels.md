@@ -1,20 +1,23 @@
 # Kernels
 
-The driver is built by DKMS against the installed kernel's headers; one
-source serves the 6.12 and 6.18 Raspberry Pi OS kernels on both boards.
-Installing a kernel with its headers (`apt` does this for the
-`linux-image-rpi-v8` and `linux-image-rpi-2712` metapackages) builds the
-driver for it; nothing needs reinstalling. DKMS skips kernels older than
-6.12, which the driver does not build for, and the install says so when
-the running kernel is one of them: update the kernel
-(`sudo apt full-upgrade`) and reboot.
+`radioberry-dkms` holds the driver source, and DKMS builds it for each
+installed kernel against that kernel's headers; one source serves the
+6.12 and 6.18 Raspberry Pi OS kernels on both boards. The package
+recommends the `linux-headers-rpi-v8 | linux-headers-rpi-2712`
+metapackages, which follow the kernel, so a kernel update brings its
+headers and DKMS builds the driver for it; nothing needs reinstalling.
+
+DKMS skips kernels older than 6.12, which the driver does not build for,
+and the install says so when the running kernel is one of them: update
+the kernel (`sudo apt full-upgrade`) and reboot.
 
 DKMS also skips a kernel whose headers are not installed, and the install
 still succeeds. When that leaves no driver for the running kernel, the
 install says so. For a Raspberry Pi OS kernel, install its headers
 (`sudo apt install linux-headers-$(uname -r)`); for a kernel built by
 hand, make its build tree available at `/lib/modules/$(uname -r)/build`.
-Then build the driver for it:
+Then build the driver for it (`dkms status` and the logs under
+`/var/lib/dkms/radioberry/` show a failed build):
 
 ```sh
 sudo dkms autoinstall -k "$(uname -r)"

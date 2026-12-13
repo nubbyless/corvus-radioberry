@@ -4,6 +4,7 @@
 `/usr/bin` (`/usr/local/bin` when built from source). `rbcat` and `rbctl`
 open `/dev/radioberry`, which is exclusive: stop `radioberry.service`
 first. `p1probe` and `p2probe` are network clients of `radioberryd`.
+Each tool takes `--version` and `--help`.
 
 ## rbprobe
 

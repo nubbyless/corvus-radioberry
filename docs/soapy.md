@@ -52,16 +52,15 @@ the radio while a program has the device open.
 | Channels | the gateware's receivers; a stream takes channels 0 to n-1, each with its own frequency |
 | Rates | 48, 96, 192, 384 ksps, one for all channels, as many channels as the board carries at the rate ([capacity](platform.md)) |
 | Formats | `CF32`, `CS16`, `CS32` (native) |
-| Frequency | 0 to 38.4 MHz; outside, clamped with a warning |
+| Frequency | 0 to 38.4 MHz, 7.074 MHz at start; outside, clamped with a warning |
 | Gain | `LNA`, -12 to 48 dB |
 
 ## Transmit
 
-One channel at 48 ksps, `CF32` or `CS16`, 0 to 38.4 MHz. Needs
-`allow_tx: true`.
+One channel at 48 ksps, `CF32` or `CS16`, 0 to 38.4 MHz (a frequency
+outside is refused). Activating the stream needs `allow_tx: true`.
 
-Activating the TX stream is key down and deactivating it key up. The
-radio keys at the first write and unkeys after a write with
+The radio keys at the first write and unkeys after a write with
 `SOAPY_SDR_END_BURST`, or when the stream is deactivated or closed, once
 the last sample has been sent. `tx_watchdog_s` limits a transmission.
 
@@ -72,7 +71,13 @@ is enabled while keyed.
 ## Sensors
 
 `transmitting`, `rx_overruns`, `rx_resyncs`, `tx_underruns`,
-`rx_stalled`, `ptt_input`, `cw_key`.
+`rx_stalled` (no receive frames for 250 ms while streaming), `ptt_input`,
+`cw_key`.
+
+The hardware info (`SoapySDRUtil --probe`) gives `driver_version`,
+`gateware_version`, `fpga`, `receivers`, `transmitters`, `transport`,
+`module_version`, `transmit` (allowed or not) and `config` (the file read,
+or none).
 
 ## Building
 

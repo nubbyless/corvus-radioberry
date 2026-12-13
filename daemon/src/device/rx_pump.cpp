@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "device/rx_pump.hpp"
 
+#include <spdlog/spdlog.h>
+
 #include <exception>
 #include <string>
 #include <utility>
@@ -27,6 +29,7 @@ bool RxPump::start() {
         receivers_ = info.active_receivers;
         rate_code_ = info.rx_rate_code;
         poll_stats();
+        last_status_ = clock_();
         return true;
     } catch (const std::exception& e) {
         return fail(e.what());
@@ -38,10 +41,15 @@ bool RxPump::step() {
         return false;
     }
     try {
+        const bool run = control_.run();
+        const auto now = clock_();
+        if (run && now - last_status_ >= options_.status_period) {
+            last_status_ = now;
+            control_.poll();
+        }
         while (const auto command = control_.next()) {
             send(*command);
         }
-        const bool run = control_.run();
         const Readiness ready =
             device_.wait_or_wake(true, false, run ? options_.wait_ms : -1, wake_.fd());
         if (ready.woken) {
@@ -76,6 +84,10 @@ bool RxPump::flush_commands() {
 void RxPump::send(const Command& command) {
     const Reply reply = device_.command(command);
     ++commands_;
+    if (reply.cw_or_ptt != cw_or_ptt_ || reply.external_cw_key != external_cw_key_) {
+        spdlog::debug("key/PTT input {} (external CW key {})", reply.cw_or_ptt ? "on" : "off",
+                      reply.external_cw_key ? "on" : "off");
+    }
     cw_or_ptt_ = reply.cw_or_ptt;
     external_cw_key_ = reply.external_cw_key;
     if (command.address == Control::kGeneral) {

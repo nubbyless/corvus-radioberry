@@ -62,6 +62,7 @@
 #define RB_BREG_FIFO_FULL 0x09
 #define RB_BREG_I2S_TX 0x0a   /* words (I2S) or values (PIO) sent to the Pi */
 #define RB_BREG_I2S_RX 0x0b   /* transmit samples taken from the Pi */
+#define RB_BREG_AD_READ 0x0c  /* write 4..0 an AD9866 register; reads 31 busy, 7..0 value */
 #define RB_BREG_SEQ_GAPS 0x0f /* transmit samples whose sequence number skipped */
 #define RB_BREG_TX_OVF 0x10   /* transmit samples dropped, FIFO full */
 #define RB_BREG_TX_UNDER 0x11 /* radio clocks the core found the FIFO empty */
@@ -162,6 +163,41 @@ static inline u8 rb_frame_reply_flags(u8 status2)
 static inline u32 rb_phase_word(u32 hz)
 {
 	return (u32)(((u64)hz * 1876499845ull + (1ull << 24)) >> 25);
+}
+
+/*
+ * The AD9866 runs at the board oscillator's 38.4 MHz until the image's
+ * start-up writes register 0x04 = 0x36 (PLL x4, ADC from the PLL); only
+ * then is the radio's clock 76.8 MHz (gateware/docs/hardware-discovery.md,
+ * section 6). The image writes it once and reports set up either way.
+ */
+#define RB_AD_READ_BUSY (1u << 31)
+#define RB_AD_CLOCK_REG 0x04
+#define RB_AD_CLOCK_SET 0x36
+
+enum rb_ad_clock_action {
+	RB_AD_CLOCK_OK,	     /* register 0x04 holds 0x36 */
+	RB_AD_CLOCK_RESTART, /* run the image's AD9866 start-up again */
+	RB_AD_CLOCK_RELOAD,  /* load the gateware again */
+	RB_AD_CLOCK_FAIL,    /* nothing left to try */
+};
+
+/*
+ * What to do with the value read back from AD9866 register 0x04, after
+ * `failures` earlier reads that were wrong: the first repair re-runs the
+ * AD9866 start-up, the second reloads the gateware (only if the driver
+ * loads it), then it gives up.
+ */
+static inline enum rb_ad_clock_action rb_ad_clock_action(u8 value, unsigned int failures,
+							  bool can_reload)
+{
+	if (value == RB_AD_CLOCK_SET)
+		return RB_AD_CLOCK_OK;
+	if (failures == 0)
+		return RB_AD_CLOCK_RESTART;
+	if (failures == 1 && can_reload)
+		return RB_AD_CLOCK_RELOAD;
+	return RB_AD_CLOCK_FAIL;
 }
 
 /* What the translation remembers between commands. */

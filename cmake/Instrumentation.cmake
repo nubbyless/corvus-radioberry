@@ -18,7 +18,9 @@ if(RADIOBERRY_SANITIZE)
 endif()
 
 if(RADIOBERRY_COVERAGE)
-    add_compile_options(--coverage -O0)
+    # Atomic counters: the tests run threads, and plain counters updated
+    # from two threads at once can read back negative, which lcov refuses.
+    add_compile_options(--coverage -fprofile-update=atomic -O0)
     add_link_options(--coverage)
 
     find_program(LCOV_EXECUTABLE lcov REQUIRED)

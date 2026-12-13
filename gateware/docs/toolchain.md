@@ -1,8 +1,8 @@
 # Toolchain: Quartus Prime Lite
 
 The gateware is compiled with Quartus Prime Lite Edition 23.1std.1, the
-free edition of Altera's FPGA toolchain (some documentation still carries
-Intel's name). Lite supports the Cyclone 10 LP and needs no licence file
+free edition of Altera's FPGA toolchain (some documentation carries Intel's
+name). Lite supports the Cyclone 10 LP and needs no licence file
 or server. It does need acceptance of the Quartus Prime end-user licence
 agreement, which each person building the gateware gives themselves. This
 repository does not redistribute Quartus, and its scripts never accept the
@@ -56,6 +56,6 @@ chmod +x QuartusLiteSetup-23.1std.1.993-linux.run
 (`--accept_eula 1` records your own acceptance; leave it out to read and
 accept the agreement interactively.) Then compile a project the way
 `tools/build.sh` does: copy `projects/<image>/` to a working directory two
-levels below `gateware/`, unpack the source archive there as `hl2/`, and
-run `quartus_sh --flow compile <image>` with Quartus's `bin` directory on
+levels below `gateware/`, unpack the source archive into `hl2/` there,
+apply `source/hl2-conformance.patch` inside it with `patch -p1`, and run `quartus_sh --flow compile <image>` with Quartus's `bin` directory on
 `PATH`.

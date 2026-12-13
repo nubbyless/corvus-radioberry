@@ -34,9 +34,9 @@ checked against `max_receivers` at activation and at each rate change.
 
 ## Transmit
 
-SoapySDR has no PTT call; stream activation and deactivation are key down
-and key up. A burst opens at the first write after activation or after
-the last burst and asks `TxPolicy` for MOX; samples are queued only while
+SoapySDR has no PTT call; the writes key the radio. A burst opens at the
+first write after activation or after the last burst and asks `TxPolicy`
+for MOX; samples are queued only while
 MOX is granted. A burst ends on `SOAPY_SDR_END_BURST`, deactivation, close
 or destruction, never on a pause in the writes.
 

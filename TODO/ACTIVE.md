@@ -13,7 +13,7 @@ item is removed from here and recorded at the top of
   their own registers and the driver translates clients' Hermes-Lite 2
   commands; one image per board (`rpi5-pio`, `rpi4-i2s`) for each FPGA,
   the driver loading the 10CL025 image and falling back to the 10CL016
-  image; all four receive and transmit on hardware; the optional SoapySDR module;
+  image; the 10CL025 images receive and transmit on hardware, and users report the same for the 10CL016 images (no 10CL016 board here); the optional SoapySDR module;
   DKMS skips kernels older than 6.12, and the install says when no driver
   was built for the running kernel.
 - Planned, not started: transmit predistortion in the gateware
@@ -25,20 +25,48 @@ item is removed from here and recorded at the top of
 
 ## Resume here
 
-- In progress: nothing.
+- Driver AD9866 clock check merged to develop without a Pi 4 run (owner,
+  2026-12-13; the Pi 4 was unreachable). Background: a user's 10CL016
+  board on a Pi 4 gave 95998 frames/s (half) and -98.4 dBFS from
+  `rbcat --rate 192` after a cold boot, 192010 and -74.3 after a soft
+  reboot; the hypothesis is a lost write of AD9866 0x04 = 0x36. Owed:
+  on the Pi 4, insmod the module, dmesg shows 0x36, rbcat 192 at full
+  rate, sysfs reload logs the check; restore the packaged module. The
+  repair path cannot be forced on our 10CL025 board; the user's next
+  boot log confirms or rules out the cause.
+- CI reliability and the docs rationalisation (owner, 2026-12-13) are
+  squashed into develop; owed: GitHub CI green on develop. The test
+  fixes: run rides on the last register sent (soapy "receive streams"),
+  eight timing races found by reading, and the idle-wake test, whose
+  General packet could wake the main thread before the Protocol 2 wake
+  (daemon.cpp's wake line uncovered on 1ffdc4b). Coverage build with
+  SoapySDR on, on a cluster Pi: 390 tests pass, lines 100%, format ok.
+  Left: the protoprobe rate-tolerance tests (the feeder catches up).
+  Docs: every doc and LLMS.yaml checked against the code; rpi5-pio.qsf
+  says SEED 3 as provenance does, and a Quartus build of it reproduces
+  the committed image byte for byte.
 - Next: any section 2 measurement that the Raspberry Pi 4 can make.
+- Waiting on the owner: the reply to the user asking about a 100 Hz offset
+  (drafted: frequency_ppm 0 first; the original software had no
+  correction of its own, only the client's).
+- Waiting on the owner: whether to send the user the build, or wait for a
+  release; his next boot log shows the 0x04 value either way.
 - Waiting on the board owner: the stage 0 bench session of the
   predistortion plan.
 
 ## Standing decisions
 
+- The driver checks AD9866 register 0x04 after every gateware load and
+  repairs it (restart, then reload) rather than reloading blindly on
+  every cold boot (owner, 2026-12-13): costs nothing on a healthy board
+  and its log line confirms or rules out the cause.
+
 - C++20 throughout; C only in the kernel module and the ABI header.
 - Unit tests on every component with 100% line coverage, enforced by the
   coverage build; kernel module logic compiled into a userspace test
   binary. Catch2 v3, gcov with lcov reports, ASan and UBSan test builds.
-- Testing effort: each test once; a repeat needs a reason (a flaky test,
-  odd behaviour). ASan, TSan and the full CI run for releases, not for
-  every commit.
+- Testing effort: each test once; a repeat needs a stated reason. ASan,
+  TSan and the full CI run for releases, not for every commit.
 - Dependencies from Debian trixie packages only: catch2, libyaml-cpp-dev,
   nlohmann-json3-dev, libspdlog-dev, libliquid-dev, libgpiod-dev,
   libi2c-dev, libsystemd-dev.
@@ -68,7 +96,8 @@ item is removed from here and recorded at the top of
   the driver loads the 10CL025 image and falls back to the 10CL016 image
   when the FPGA rejects it. The
   CL016 ships with its AD9866 TX timing miss documented (board owner,
-  2026-11-08).
+  2026-11-08). The project has no 10CL016 board: its results are users'
+  reports, and the docs say so (board owner, 2026-12-12).
 - The daemon assumes nothing about the image: gateware details (FIFO
   sizes, latencies) belong to the gateware and the driver.
 - No transmit test without the board owner's explicit permission for that
@@ -106,8 +135,21 @@ item is removed from here and recorded at the top of
 - Code style: clang-format 19, Google base, 4-space indent, 100 columns;
   `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`. The kernel
   module and ABI header use kernel style and are not clang-formatted.
-- Version string from `git describe`, embedded at configure time; the
-  driver's version string follows the release.
+- Version string from `tools/version.sh` (the newest release tag in the
+  history, as `git describe` writes it), embedded at configure time and
+  used by the package build; plain `git describe` named an older release
+  on `main` after merges (a source build of 0.8.0 reported
+  `v0.6.1-9-ge25e1e4`). The driver's version string follows the release.
+- Installed `frequency_ppm: 22.9` stays the default (board owner,
+  2026-12-12); it is one board's figure, so the docs say every board must
+  be calibrated.
+- CI must pass reliably (owner, 2026-12-13): a flaky failure is a bug,
+  found by reading and fixed, never retried.
+- Tests run once. A race or timing fault is found by reading the code and
+  shown by a test that forces it (fails without the fix, passes with it);
+  where it cannot be forced, the missing seam is the work. Rerunning a
+  suite many times to catch a failure is not accepted (board owner,
+  2026-12-11).
 
 ## 2. Gateware (`gateware/`, `driver/`)
 
@@ -223,10 +265,10 @@ item is removed from here and recorded at the top of
 
 - [ ] One SoapySDR module test failed once (1 of 45 cases, 1 assertion)
       in a run on a build Pi under another session's -j4 load,
-      2026-11-20; which case was not captured. 33 further full runs and
-      100 runs of each new jack keying case passed. Acceptance: the case
-      found (run the suite under load with `--durations yes` and keep the
-      output) and made independent of timing.
+      2026-11-20; which case was not captured. Acceptance: the
+      timing-dependent case found by reading the tests (waits on wall-clock
+      time rather than on an event), and a test that forces the failing
+      order, failing before the fix and passing after it.
 
 ## 8. Hardware validation
 

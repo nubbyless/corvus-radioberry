@@ -9,19 +9,22 @@
 #include <utility>
 
 #include "device/capacity.hpp"
+#include "device/filter_board.hpp"
 #include "frequency.hpp"
 
 namespace radioberry::daemon::p1 {
 
 Server::Server(Identity identity, Control& control, SpscRing<TxBlock>& tx, Session& session,
-               TxPolicy& policy, std::function<GatewareStatus()> status, Link& link)
+               TxPolicy& policy, std::function<GatewareStatus()> status, Link& link,
+               daemon::FilterBoard* filter)
     : identity_(identity),
       control_(control),
       tx_(tx),
       session_(session),
       policy_(policy),
       status_(std::move(status)),
-      link_(link) {}
+      link_(link),
+      filter_(filter) {}
 
 void Server::on_packet(std::span<const std::uint8_t> packet, const Peer& from,
                        std::chrono::nanoseconds now) {
@@ -188,6 +191,9 @@ void Server::start_locked(const Peer& from) {
 void Server::apply_locked(const HostCommand& c) {
     if (c.ack) {
         pending_ack_ = c;
+    }
+    if (filter_ != nullptr && c.address == Control::kGeneral) {
+        filter_->config(daemon::n2adr_byte(c.data));
     }
     std::uint32_t data = c.data;
     if (c.address == Control::kGeneral) {

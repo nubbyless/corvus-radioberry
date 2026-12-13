@@ -36,6 +36,9 @@ class Control {
 public:
     static constexpr std::uint8_t kAddresses = 64;
     static constexpr std::uint8_t kGeneral = 0x00;
+    // A command at this address makes the driver read the gateware's status
+    // and return it in the reply; it writes no register.
+    static constexpr std::uint8_t kStatus = 0x3f;
     // Drive (bits 31..24), VNA (23), PA enable (19), T/R relay disable (18).
     static constexpr std::uint8_t kTxDrive = 0x09;
     // Bits of kTxDrive that safe() clears: drive, VNA and PA enable.
@@ -43,15 +46,20 @@ public:
 
     // Sets register `command.address` to `command.data` and queues it; the
     // latest value per address is what is sent. Throws
-    // std::invalid_argument for an address above 0x3f, for PTT or any
-    // byte-0 flag other than run (set_transmit() and set_run() own those),
-    // and for a command that disables the gateware's TX watchdog.
+    // std::invalid_argument for an address above 0x3f, for the status
+    // address, for PTT or any byte-0 flag other than run (set_transmit()
+    // and set_run() own those), and for a command that disables the
+    // gateware's TX watchdog.
     void set(const Command& command);
     // Sets the transmit bits for every command from now on. A change goes
     // out with the next command; with none queued, the last register sent
     // is sent again to carry it.
     void set_transmit(TransmitState state);
     void set_run(bool run);
+    // Queues a command that only reads the gateware's status, so the next
+    // reply carries the key jack and external PTT state even when no
+    // client command has changed. It is not a register write.
+    void poll();
     // Fail-safe: clears the transmit bits and queues address 0x09 with
     // drive, VNA and PA enable cleared ahead of every other command.
     void safe();

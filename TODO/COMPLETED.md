@@ -3,9 +3,16 @@
 Newest first. Each entry gives the date, what was done, its acceptance
 result, and where it lives.
 
-- 2026-12-11: The 10CL016 images tested on hardware: the board owner
-  reports receive and transmit working on a 10CL016 board on a Raspberry
-  Pi 4 and on a 5. Documents and the package description updated. Record:
+- 2026-12-12: Version string from the newest release tag in the history
+  (`tools/version.sh`), used by CMake and the package build; a source
+  build of 0.8.0 from `main` had reported `v0.6.1-9-ge25e1e4`.
+  Acceptance: `tools/check-version.sh` (in `ci-pi.sh`) 7 of 7 on a build
+  Pi, and 3 of 7 failing against plain `git describe`, the merge case
+  among them; CMake embedded the right string. The docs and the
+  installed config say every board needs its own `frequency_ppm`.
+- 2026-12-11: The 10CL016 images reported working by users (three, to
+  the board owner): receive and transmit on 10CL016 boards on a Raspberry
+  Pi 4 and on a 5. This project has no 10CL016 board. Documents and the package description updated. Record:
   [gateware/docs/cl016.md](../gateware/docs/cl016.md).
 - 2026-12-11: [`LLMS.yaml`](../LLMS.yaml), a map of the project for people
   and AI agents, linked from the README. Acceptance: passes the format's

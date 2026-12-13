@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # rpi4-i2s build for the RadioBerry on a Raspberry Pi 4, receive and
-# transmit: the Hermes-Lite 2 radio core (its top in rtl/core/radio.sv,
-# its other modules read from gateware/source/ at build time, into hl2/)
-# inside this project's control, AD9866 start-up and I2S transport.
+# transmit: this project's radio core (rtl/core/rbv_core.sv) inside its
+# control, AD9866 start-up and I2S transport.
 # Cyclone 10 LP 10CL025, 144-pin.
 
 set_global_assignment -name FAMILY "Cyclone 10 LP"
@@ -114,6 +113,6 @@ set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to ad_tx[*]
 set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to ad_txsync
 set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to ad_txquiet_n
 
-# Memory blocks are the scarce resource (66, against logic at about 55%):
+# Memory blocks are the scarce resource (66 on the 10CL025):
 # shift registers stay in logic.
 set_global_assignment -name AUTO_SHIFT_REGISTER_RECOGNITION OFF

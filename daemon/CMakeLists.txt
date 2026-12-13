@@ -19,6 +19,7 @@ find_library(LIQUID_LIBRARY liquid REQUIRED)
 # Protocols 1 and 2, the sockets and the daemon around them.
 add_library(radioberryd_core STATIC
     src/dsp/decimator.cpp
+    src/device/filter_board.cpp
     src/p1/protocol1.cpp
     src/p1/server.cpp
     src/p2/protocol2.cpp
@@ -76,6 +77,7 @@ if(RADIOBERRY_BUILD_TESTS)
         tests/tx_pump_test.cpp
         tests/service_test.cpp
         tests/decimator_test.cpp
+        tests/filter_board_test.cpp
         tests/protocol1_test.cpp
         tests/protocol2_test.cpp
         tests/server_test.cpp

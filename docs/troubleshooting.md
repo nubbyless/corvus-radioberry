@@ -9,8 +9,8 @@ can run. The daemon logs to `journalctl -u radioberry`.
   reboot after adding it.
 - The original RadioBerry software is or was installed:
   [Coming from the original software](original-software.md).
-- After a kernel update, DKMS needs that kernel's headers:
-  `sudo apt install linux-headers-$(uname -r)`, then reboot.
+- No driver was built for the running kernel (the install says so):
+  [Kernels](kernels.md) has the fix.
 
 ## The gateware does not load
 
@@ -24,6 +24,13 @@ board's power.
 On a Raspberry Pi 4, "the PCM block is enabled for audio" in the kernel
 log means `dtparam=i2s=on` or an audio overlay is in `config.txt`: remove
 it and reboot.
+
+## Receive runs at half speed
+
+`rbcat` reports half the frame rate it asked for. The kernel log's line
+"AD9866 register 0x04 is ..." should read 0x36. The driver repairs any
+other value by itself; "is still" means the repair failed: reboot, and
+report the log.
 
 ## Receive stops
 
@@ -41,13 +48,14 @@ tests.
 ## Fewer receivers than asked for
 
 The log says "N receivers at R ksps asked for; running M": the board
-carries no more ([capacity](platform.md)).
+carries no more ([capacity](platform.md)), and the rest are sent as zero.
 Choose fewer receivers or a lower rate in the client.
 
 ## No transmit
 
-- "MOX refused": set `allow_tx: true` in `/etc/radioberry/config.yaml` and
-  `sudo systemctl restart radioberry`. The PA also needs `allow_pa: true`.
+- "MOX refused: transmit is not allowed": set `allow_tx: true` in
+  `/etc/radioberry/config.yaml` and `sudo systemctl restart radioberry`.
+  The PA also needs `allow_pa: true`.
 - A T/R relay or external amplifier on CN301 pin 3 or 4 does not switch:
   set `allow_pa: true`. The gateware holds those pins low without it
   ([PA board](pa.md#radioberry-cn301)).
@@ -64,8 +72,8 @@ one address only.
 
 ## Signals are off frequency
 
-Set `frequency_ppm` for your board
-([Frequency calibration](calibration.md)).
+The installed `frequency_ppm: 22.9` is one board's figure. Measure and
+set your board's own ([Frequency calibration](calibration.md)).
 
 ## Dropouts over Wi-Fi
 

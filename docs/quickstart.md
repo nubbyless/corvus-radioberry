@@ -1,10 +1,9 @@
 # Quickstart
 
 For a Raspberry Pi 4 or 5 running Raspberry Pi OS (Debian 13 trixie,
-64-bit) with a RadioBerry fitted whose FPGA is a 10CL025 (the chip's
-marking starts `10CL025`) or a 10CL016; the driver picks the image for the
-FPGA. If the original RadioBerry software was
-installed, [remove it first](original-software.md).
+64-bit) with a RadioBerry fitted ([Requirements and boards](platform.md)).
+If the original RadioBerry software was installed,
+[remove it first](original-software.md).
 
 ## 1. Install
 
@@ -15,6 +14,9 @@ install:
 sudo curl -fsSLo /etc/apt/sources.list.d/tomcully.sources https://tomcully.com/apt/tomcully.sources
 sudo apt update && sudo apt install radioberry
 ```
+
+What the packages install, and how upgrades and removal work:
+[Debian packages](packaging.md).
 
 ## 2. Enable the driver
 
@@ -37,11 +39,11 @@ It ends with "radio can run: yes", or lists what is wrong
 ## 3. Configure
 
 Edit `/etc/radioberry/config.yaml`; every option is listed there with its
-default. The ones most set:
+default ([radioberryd](daemon.md#options)). The ones most set:
 
 | Key | Default | Set it to |
 |---|---|---|
-| `frequency_ppm` | `22.9` | your RadioBerry's frequency error ([calibration](calibration.md)); 22.9 is typical |
+| `frequency_ppm` | `22.9` | your RadioBerry's frequency error; 22.9 is one board's figure, so measure yours ([calibration](calibration.md)) |
 | `allow_tx` | `false` | `true` to transmit |
 | `allow_pa` | `false` | `true` to use the PA, or anything keyed from CN301 pin 3 or 4 (a T/R relay, an external amplifier); connect a rated antenna or dummy load first |
 | `drive_ceiling` | `150` | the highest drive sent, 0 to 255 |

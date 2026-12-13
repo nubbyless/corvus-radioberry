@@ -31,7 +31,7 @@ Stop the service before running anything else that opens
 | `port` | `--port N` | `1024` | Protocol 1 port and Protocol 2 base port |
 | `mac` | `--mac XX:XX:XX:XX:XX:XX` | the interface's | MAC reported by discovery |
 | `client_timeout_ms` | `--client-timeout-ms N` | `3000` | silence that ends a client's stream |
-| `frequency_ppm` | `--frequency-ppm P` | `22.9` as installed (`0` without the file) | the radio's frequency error, positive if it tunes high ([Frequency calibration](calibration.md)) |
+| `frequency_ppm` | `--frequency-ppm P` | `22.9` as installed (`0` without the file) | the radio's frequency error, positive if it tunes high; 22.9 is one board's figure, so measure yours ([Frequency calibration](calibration.md)) |
 | `iq_convention` | `--iq-convention C` | `hl2` | `hl2`: I/Q as the Hermes-Lite 2 sends it; `standard`: I and Q swapped both ways, for plain complex-baseband clients ([sample order](examples.md#sample-order)) |
 | `p2_rx_gain` | `--p2-rx-gain DB` | `14` | Protocol 2 LNA gain, -12 to 48 dB, less the client's step attenuation |
 | `protocols` | `--protocols LIST` | `1,2` | protocols to serve: `1`, `2` or `1,2` |
@@ -42,6 +42,25 @@ Stop the service before running anything else that opens
 | `tx_watchdog_s` | `--tx-watchdog-s N` | `120` | longest continuous MOX, seconds |
 | `jack_keying` | `--jack-keying BOOL` | `false` | let the key jack key the radio while a client owns it, without MOX; needs `allow_tx` |
 | `log_level` | `--log-level LEVEL` | `info` | trace, debug, info, warn or error |
+| | `--version`, `-h`, `--help` | | print the version or the options and exit |
+
+A BOOL is `true`, `on`, `yes`, `false`, `off` or `no`; a boolean option
+given with no value means true (`--no-realtime` turns real-time off). An
+unknown key or a value out of range is an error.
+
+## Filter board
+
+An N2ADR filter board (an MCP23008 at I2C address 0x20 on `/dev/i2c-1`)
+is optional. At start the daemon opens it, sets every pin as an output and
+low, and from then sends it the client's open-collector state the way a
+Hermes-Lite 2 does: over Protocol 1, the open-collector outputs
+(`DATA[23:17]` of register 0x00) as bits 6 to 0 and the Rx-antenna bit
+(`DATA[13]`) as bit 7; over Protocol 2, the High Priority open-collector
+byte (bits 7 to 1, sent as the outputs shifted left by one) as bits 6 to 0
+(the optional Rx-antenna bit is not driven over Protocol 2). The client's
+filter selection then switches the board's relays. Without a board the
+daemon logs that at start and runs unchanged; the service has the `i2c`
+group and `/dev/i2c-1` for it.
 
 ## Sessions and transmit
 
@@ -56,6 +75,12 @@ Stop the service before running anything else that opens
   stops refreshing it. The daemon gives that permission while a client
   holds MOX, and with `jack_keying: true` also while a client owns the
   radio (never PTT; PA enable still only with MOX).
+- While a client streams, the daemon reads the gateware's status every
+  50 ms with a command that writes no register, then reports the key jack
+  and external PTT state to the client as C0 bit 0 (Protocol 1) or High
+  Priority status bit 0 (Protocol 2) even when the client sends no
+  commands. This is independent of `jack_keying`: that option only
+  decides whether the radio itself keys from the jack.
 - These faults drop MOX, which stays dropped until the client releases
   it: an invalid TX block, a full RX queue, a device error, a full TX
   queue, a gap in the host sequence (Protocol 1 host packets, Protocol 2

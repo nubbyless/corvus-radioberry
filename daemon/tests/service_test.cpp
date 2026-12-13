@@ -122,7 +122,9 @@ TEST_CASE("the service reports a stall and a failed start", "[service]") {
         REQUIRE(service.start());
         service.control().set_run(true);  // frames are expected only with run set
         REQUIRE(eventually([&] { return service.snapshot().stalled; }));
-        CHECK(faults.size() == 1);
+        // The monitor marks the stall before it calls the sink, outside its
+        // lock: the fault can land just after the snapshot shows it.
+        CHECK(eventually([&] { return faults.size() == 1; }));
     }  // the destructor stops it
 
     FakeDevice broken;

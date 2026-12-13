@@ -19,7 +19,7 @@ same packages serve both.
 `soapysdr-module-radioberry` is installed only when asked for.
 `radioberry-dkms` recommends `linux-headers-rpi-v8 | linux-headers-rpi-2712`,
 which apt installs by default; DKMS needs the headers of each kernel it
-builds for.
+builds for ([Kernels](kernels.md)).
 
 ## Building
 
@@ -40,9 +40,12 @@ only) with the unit tests, and moves the packages to `build-deb/`.
 without the SoapySDR module and without its build dependency
 (`apt build-dep --build-profiles pkg.radioberry.nosoapy ./`).
 
-The version comes from `git describe`: tag `v0.2.0` gives `0.2.0`, a build
-three commits after it `0.2.0+git3.gaff2d9d`, which sorts after `0.2.0` and
-before `0.2.1`. A build with uncommitted changes ends in `.dirty`.
+The version comes from
+[tools/version.sh](https://github.com/tomdionysus/corvus-radioberry/blob/main/tools/version.sh),
+which counts from the newest release tag in the history: tag `v0.8.0`
+gives `0.8.0`, a build three commits after it `0.8.0+git3.gabc1234`,
+which sorts after `0.8.0` and before `0.8.1`. A build with uncommitted
+changes ends in `.dirty`.
 
 ## Installing
 
@@ -82,15 +85,13 @@ Transmit and the PA are off in the installed `config.yaml`
 ### Upgrades and kernel updates
 
 An upgrade of `radioberry-dkms` builds the new module for every installed
-kernel. `radioberry` then loads it in place of the running one (stopping
-`radioberryd` meanwhile) and restarts `radioberryd`. If the old module is
-in use by another program, the upgrade says so and the new one loads at
-the next reboot.
+kernel. `radioberry` then loads it in place of the running one, which
+loads the new gateware, stopping `radioberryd` meanwhile, and restarts
+`radioberryd`. If the old module is in use by another program, the
+upgrade says so and the new driver and gateware load at the next reboot.
 
-A kernel update triggers DKMS to build the module for the new kernel,
-provided the new kernel's headers are installed (the
-`linux-headers-rpi-v8` and `linux-headers-rpi-2712` metapackages follow
-the kernel).
+A kernel update builds the module for the new kernel when its headers are
+installed ([Kernels](kernels.md)).
 
 dpkg keeps a changed `/etc/radioberry/config.yaml` on upgrade and asks
 when the packaged default changed as well.
@@ -104,13 +105,13 @@ module stays loaded until the next reboot. `config.yaml` and the
 `/etc/radioberry`. The `dtoverlay=radioberry` line in `config.txt` is left
 for you to remove.
 
-### Replacing a `cmake --install` installation
+### Replacing a source install
 
 Remove the files `cmake --install` placed before installing the packages:
 the module it put in `/lib/modules/<kernel>/updates/` would compete with
 DKMS's copy in `updates/dkms/`, and its unit in `/usr/local` would take
-precedence over the package's. From the build directory used for that
-install:
+precedence over the package's. From the source tree used for that
+install, with its build directory `build/`:
 
 ```
 sudo systemctl disable --now radioberry

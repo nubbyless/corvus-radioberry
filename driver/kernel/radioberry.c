@@ -1111,6 +1111,112 @@ static int rb_breg_write(struct rb_dev *rb, u8 addr, u32 value)
 	return rb_frame_xfer(rb, true, true, addr, value, NULL, NULL);
 }
 
+/* An AD9866 register, through the image's AD_READ register. */
+static int rb_ad_read(struct rb_dev *rb, u8 reg, u8 *value)
+{
+	unsigned long deadline = jiffies + msecs_to_jiffies(100);
+	u32 v;
+	int ret;
+
+	mutex_lock(&rb->cmd_lock);
+	ret = rb_breg_write(rb, RB_BREG_AD_READ, reg);
+	while (!ret) {
+		ret = rb_breg_read(rb, RB_BREG_AD_READ, &v);
+		if (ret)
+			break;
+		if (!(v & RB_AD_READ_BUSY)) {
+			*value = (u8)v;
+			break;
+		}
+		if (!time_before(jiffies, deadline)) {
+			ret = -ETIMEDOUT;
+			break;
+		}
+		usleep_range(100, 200);
+	}
+	mutex_unlock(&rb->cmd_lock);
+	return ret;
+}
+
+/*
+ * Runs the image's AD9866 start-up again (CONTROL restart, the other
+ * CONTROL bits kept) and waits until it reports set up and running.
+ */
+static int rb_ad_restart(struct rb_dev *rb)
+{
+	unsigned long deadline = jiffies + msecs_to_jiffies(1000);
+	u32 status;
+	int ret;
+
+	mutex_lock(&rb->cmd_lock);
+	ret = rb_breg_write(rb, RB_BREG_CONTROL,
+			    RB_CONTROL_RESTART | (rb->control_sent ? rb->control : 0));
+	mutex_unlock(&rb->cmd_lock);
+	while (!ret) {
+		usleep_range(10000, 20000);
+		mutex_lock(&rb->cmd_lock);
+		ret = rb_breg_read(rb, RB_BREG_STATUS, &status);
+		mutex_unlock(&rb->cmd_lock);
+		if (ret)
+			break;
+		if ((status & (RB_FS_SET_UP | RB_FS_RUNNING)) == (RB_FS_SET_UP | RB_FS_RUNNING))
+			break;
+		if (!time_before(jiffies, deadline)) {
+			dev_err(rb->dev, "AD9866 not set up again after a restart (status 0x%02x)\n",
+				status & 0xff);
+			ret = -ETIMEDOUT;
+		}
+	}
+	return ret;
+}
+
+/*
+ * Checks that the image's start-up set the AD9866 to the radio's 76.8 MHz
+ * clock (AD9866 register 0x04, rb_ad_clock_action()) and repairs it if not.
+ * Run after each load, with the streams down. The value read is logged
+ * every time. If it stays wrong, or cannot be read, the driver carries on,
+ * with an error; a failed repair fails the load.
+ */
+static int rb_check_ad_clock(struct rb_dev *rb)
+{
+	unsigned int failures = 0;
+	u8 v = 0;
+	int ret;
+
+	for (;;) {
+		ret = rb_ad_read(rb, RB_AD_CLOCK_REG, &v);
+		if (ret) {
+			dev_err(rb->dev, "AD9866 register 0x04 read failed: %d\n", ret);
+			return 0;
+		}
+		switch (rb_ad_clock_action(v, failures, load_gateware)) {
+		case RB_AD_CLOCK_OK:
+			dev_info(rb->dev, "AD9866 register 0x04 is 0x%02x%s\n", v,
+				 failures ? " after repair" : "");
+			return 0;
+		case RB_AD_CLOCK_RESTART:
+			dev_warn(rb->dev, "AD9866 register 0x04 is 0x%02x, not 0x%02x: setting the AD9866 up again\n",
+				 v, RB_AD_CLOCK_SET);
+			ret = rb_ad_restart(rb);
+			break;
+		case RB_AD_CLOCK_RELOAD:
+			dev_warn(rb->dev, "AD9866 register 0x04 is still 0x%02x: loading the gateware again\n",
+				 v);
+			ret = rb_load_gateware(rb);
+			if (!ret)
+				ret = rb_read_identity(rb);
+			break;
+		case RB_AD_CLOCK_FAIL:
+			dev_err(rb->dev, "AD9866 register 0x04 is still 0x%02x: the radio's clock is not 76.8 MHz\n",
+				v);
+			return 0;
+		}
+		if (ret)
+			return ret;
+		failures++;
+	}
+}
+
 /*
  * Identity in the command reply layout (rb_reply_parse()), once the image is
  * running: its transmitter, the receivers it carries, the Hermes-Lite 2 core
@@ -1808,6 +1914,8 @@ static int rb_reload(struct rb_dev *rb)
 	if (ret)
 		return ret;
 	ret = rb_read_identity(rb);
+	if (!ret)
+		ret = rb_check_ad_clock(rb);
 	if (ret)
 		return ret;
 	dev_info(rb->dev, "reloaded: gateware %u.%u, FPGA %s, %u receivers, %u transmitter(s)\n",
@@ -2425,6 +2533,8 @@ static int rb_probe(struct spi_device *spi)
 	}
 
 	ret = rb_read_identity(rb);
+	if (!ret)
+		ret = rb_check_ad_clock(rb);
 	if (ret)
 		goto err_free;
 	dev_info(rb->dev, "gateware %u.%u, FPGA %s, %u receivers, %u transmitter(s)\n",

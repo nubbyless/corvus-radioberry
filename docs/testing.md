@@ -20,8 +20,9 @@ Pi's: `rbcat` measures 48001.5 to 48001.6 RX frames per second at 48 ksps.
 
 ## 10CL016
 
-The 10CL016 images receive and transmit on a 10CL016 board, on a Raspberry
-Pi 4 and on a Raspberry Pi 5. The figures below are from 10CL025 boards.
+This project has no 10CL016 board. Users report that the 10CL016 images
+receive and transmit on 10CL016 boards, on a Raspberry Pi 4 and on a
+Raspberry Pi 5. The figures below are from 10CL025 boards.
 
 ## Raspberry Pi 4
 

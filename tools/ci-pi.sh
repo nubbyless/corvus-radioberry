@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# The merge gate. Builds and tests everything on a Raspberry Pi 5:
+# The merge gate. Builds and tests everything on a Raspberry Pi 4 or 5:
 # format and SPDX checks, the release build with its tests, where
 # Verilator is installed the gateware simulations, the ASan and
 # UBSan build with the same tests, the coverage build with a summary,
@@ -79,6 +79,9 @@ sh tools/check-format.sh
 
 step "SPDX headers"
 sh tools/check-spdx.sh
+
+step "version string"
+sh tools/check-version.sh
 
 kernel_sources="driver/kernel/radioberry.c driver/kernel/rb_logic.h driver/kernel/rb_pio.h
     driver/kernel/rb_frame.h driver/include/radioberry_ioctl.h"
@@ -208,4 +211,4 @@ else
 fi
 
 echo
-echo "== ci-pi: all checks passed ($(git describe --tags --always --dirty 2>/dev/null || echo unknown))"
+echo "== ci-pi: all checks passed ($(sh tools/version.sh 2>/dev/null || echo unknown))"

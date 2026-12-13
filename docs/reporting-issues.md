@@ -13,7 +13,7 @@ Include:
 
    ```
    rbprobe --yaml
-   dpkg -l 'radioberry*'
+   dpkg -l 'radioberry*' soapysdr-module-radioberry
    journalctl -u radioberry -b --no-pager | tail -n 200
    sudo dmesg | grep -i radioberry
    ```

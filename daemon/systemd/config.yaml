@@ -22,8 +22,8 @@ port: 1024
 client_timeout_ms: 3000
 
 # The radio's frequency error in ppm, positive if it tunes high; every RX and
-# TX frequency is corrected. 22.9 is typical of these boards; measure your own
-# (docs/calibration.md).
+# TX frequency is corrected. 22.9 is one board's figure and boards differ (an
+# accurate one needs 0): measure yours (docs/calibration.md).
 frequency_ppm: 22.9
 
 # I/Q order: hl2 for Hermes-Lite 2 software such as piHPSDR, standard for

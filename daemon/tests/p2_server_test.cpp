@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <vector>
 
+#include "device/filter_board.hpp"
 #include "frequency.hpp"
 #include "p1_packets.hpp"
 #include "p2/server.hpp"
@@ -38,6 +39,11 @@ struct FakeLink final : Link {
     std::vector<Sent> sent;
 };
 
+struct FakeFilterBoard final : FilterBoard {
+    void config(std::uint8_t value) override { values.push_back(value); }
+    std::vector<std::uint8_t> values;
+};
+
 const Peer kA{0x0a000001, 50000, false};
 const Peer kB{0x0a000002, 50001, false};
 
@@ -65,13 +71,15 @@ struct Rig {
     p1::GatewareStatus status;
     Session session{[this] { control.safe(); }, 3s};
     TxPolicy policy;
+    FakeFilterBoard filter;
     Server server{Identity{{2, 0, 0, 0, 0, 1}, 75, 6, values_max},
                   control,
                   tx,
                   session,
                   policy,
                   [this] { return status; },
-                  link};
+                  link,
+                  &filter};
     std::uint32_t hp_sequence = 0;
 
     void packet(unsigned port, const std::vector<std::uint8_t>& p, const Peer& from = kA,
@@ -493,4 +501,13 @@ TEST_CASE("starting a stream leaves the TX timing to the gateware", "[p2server]"
     // The TX buffer latency and PTT hang are the gateware's business: the
     // server does not write address 0x17.
     CHECK(rig.control.value(0x17) == (4u << 8 | 40u));
+}
+
+TEST_CASE("the filter board gets the Protocol 2 open-collector outputs", "[p2server]") {
+    Rig rig;
+    HighPriorityBytes h;
+    h.open_collector = 0x42;  // outputs 0 and 5
+    rig.start({{0, 48}}, h);
+    REQUIRE_FALSE(rig.filter.values.empty());
+    CHECK(rig.filter.values.back() == 0x21);
 }

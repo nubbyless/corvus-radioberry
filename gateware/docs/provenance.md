@@ -20,7 +20,7 @@ git archive --format=tar --prefix=Hermes-Lite2-3e467fd/ 3e467fd \
 
 [tools/build.sh](../tools/build.sh) unpacks it for every build and applies
 [../source/hl2-conformance.patch](../source/hl2-conformance.patch): edits
-that make the core conform to IEEE 1800-2005 (body parameters with
+that bring the archive's RTL to IEEE 1800-2005 (body parameters with
 defaults, `always_comb`).
 
 What the tree's projects take from the archive:
@@ -33,10 +33,9 @@ What the tree's projects take from the archive:
   transmit filters' coefficients (`gateware/rtl/radio_openhpsdr1/firrom/`)
   are read from the archive at build time.
 - No module of the archive is compiled: the blocks the core
-  instantiates are this project's ([../rtl/core/](../rtl/core/)), each
-  simulated against the archive's module it replaced
-  ([tools/sim.sh](../tools/sim.sh)). The RadioBerry and Hermes-Lite 2
-  board logic in the archive is not used.
+  instantiates are this project's ([../rtl/core/](../rtl/core/)), and
+  their simulation references are listed in [core.md](core.md). The
+  RadioBerry and Hermes-Lite 2 board logic in the archive is not used.
 
 The committed images below are built from this tree's own RTL. From the
 archive they contain only data: the NCO's coarse sine table
@@ -60,8 +59,7 @@ version, source and seed reproduce an image byte for byte.
 
 The 10CL025 images are the seeds tested on their boards (receive, keyed
 runs into a dummy load, an FT8 contact), rebuilt at the release commit
-byte for byte. The 10CL016 images receive and transmit on
-a 10CL016 board ([cl016.md](cl016.md)).
+byte for byte. The 10CL016 images' testing is in [cl016.md](cl016.md).
 
 The 10CL025 images were also checked with this project's own toolchain,
 Miach: its bitstream writer reproduces each byte for byte, every
@@ -71,8 +69,9 @@ routing, are not covered by it; Quartus times them), and its equivalence
 check of the sources finds no difference (27 770 and 28 599 obligations
 proven).
 
-Devices: Cyclone 10 LP 10CL025YE144C8G and 10CL016YE144C8G. The `.rbf` is the raw bitstream,
-loaded by passive serial least significant bit first.
+Devices: Cyclone 10 LP 10CL025YE144C8G and 10CL016YE144C8G. The `.rbf`
+is the raw bitstream, loaded by passive serial least significant bit
+first.
 
 ## Licences
 

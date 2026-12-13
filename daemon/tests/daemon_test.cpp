@@ -566,7 +566,11 @@ TEST_CASE("radioberryd serves a Protocol 2 client", "[daemon]") {
     h.duc = phase_word(7074000);
     h.drive = 0xff;
     client.send(p2::kHighPriorityPort, high_priority_packet(0, h));
-    for (int i = 0; i < 400 && r.daemon.device().snapshot().receivers != 2; ++i) {
+    // The receiver count comes from the RX Specific packet, running from the
+    // High Priority packet after it: wait for both.
+    for (int i = 0; i < 400 && !(r.daemon.p2_server().running() &&
+                                 r.daemon.device().snapshot().receivers == 2);
+         ++i) {
         std::this_thread::sleep_for(5ms);
     }
     REQUIRE(r.daemon.p2_server().running());
@@ -723,7 +727,16 @@ TEST_CASE("a Protocol 2 packet wakes an idle daemon", "[daemon]") {
         std::this_thread::sleep_for(5ms);
     }
     REQUIRE(r.daemon.idle());
+    // The packet claims the radio. Only the Protocol 2 thread's wake can
+    // end the main thread's untimed sleep, which then sees the owner and
+    // stays awake. Nothing goes to the main thread's own socket until then,
+    // or that packet would wake it first and the wake would go untested.
     client.send(p2::kRxSpecificPort, rx_specific_packet(0, {{0, 48}}));
+    for (int i = 0; i < 400 && r.daemon.idle(); ++i) {
+        std::this_thread::sleep_for(5ms);
+    }
+    REQUIRE(r.daemon.session().owner());
+    REQUIRE_FALSE(r.daemon.idle());
     client.send(p2::kGeneralPort, p2_discovery_packet());
     CHECK(client.receive_from({p2::kGeneralPort})[p2::kGeneralPort].size() == 60);
     CHECK(r.finish());

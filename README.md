@@ -20,7 +20,8 @@ on a Raspberry Pi 4 or 5 with a 10CL025 or
 | [Tools](docs/tools.md) | `rbprobe`, which checks every layer from the Pi to the FPGA and says what is wrong, and other diagnostics |
 
 It installs as Debian packages against the current Raspberry Pi OS kernel,
-with no kernel patches; the driver is rebuilt on every kernel update.
+with no kernel patches; DKMS builds the driver for each installed kernel
+([Kernels](docs/kernels.md)).
 
 The RadioBerry and its original software come from the
 [RadioBerry project](https://github.com/pa3gsb/Radioberry-2.x). A

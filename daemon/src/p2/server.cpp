@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "device/capacity.hpp"
+#include "device/filter_board.hpp"
 #include "frequency.hpp"
 
 namespace radioberry::daemon::p2 {
@@ -75,7 +76,8 @@ struct Server::DdcStream {
 };
 
 Server::Server(Identity identity, Control& control, SpscRing<TxBlock>& tx, Session& session,
-               TxPolicy& policy, std::function<p1::GatewareStatus()> status, Link& link)
+               TxPolicy& policy, std::function<p1::GatewareStatus()> status, Link& link,
+               daemon::FilterBoard* filter)
     : identity_(identity),
       control_(control),
       tx_(tx),
@@ -83,6 +85,7 @@ Server::Server(Identity identity, Control& control, SpscRing<TxBlock>& tx, Sessi
       policy_(policy),
       status_(std::move(status)),
       link_(link),
+      filter_(filter),
       tx_decimator_(kTxRateHz / 48000) {
     for (unsigned n = 0; n < identity_.receivers; ++n) {
         ddcs_.push_back(std::make_unique<DdcStream>());
@@ -465,6 +468,9 @@ void Server::high_priority_locked(const HighPriority& h, std::chrono::nanosecond
     gain_locked();
     drive_ = h.drive;
     drive_locked();
+    if (filter_ != nullptr) {
+        filter_->config(daemon::n2adr_byte_from_oc(h.open_collector));
+    }
     policy_.set_cwx(h.cwx);
     policy_.update(owner(client_), h.mox, now);
 }

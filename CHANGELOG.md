@@ -5,11 +5,42 @@ packages carry the same number.
 
 ## Unreleased
 
-- The 10CL016 images of 0.8.0, unchanged, receive and transmit on a
-  10CL016 board on a Raspberry Pi 4 and on a 5
-  ([CL016](gateware/docs/cl016.md)). The package description names both
+- `tools/install-from-source.sh`: builds and installs on a fresh 64-bit
+  Raspberry Pi OS, choosing a build parallelism from installed memory,
+  enables the overlay, delays `radioberry.service` by five seconds, and
+  enables it at boot.
+- The daemon polls the gateware's status every 50 ms while a client
+  streams, so an external key or foot-pedal PTT on the key jack is
+  reported to the client (Protocol 1 C0 bit 0, Protocol 2 High Priority
+  status bit 0) even when the client sends no commands. The
+  radio already keyed from the jack; the client now sees the state and
+  enters MOX ([radioberryd](docs/daemon.md#sessions-and-transmit)).
+- The daemon drives an N2ADR filter board (an MCP23008 at I2C address
+  0x20 on `/dev/i2c-1`): it opens the board at start and sends it the
+  client's Protocol 1 register 0x00 open-collector and Rx-antenna bits the
+  way a Hermes-Lite 2 does, so the client's filter selection switches the
+  board's relays. Over Protocol 1 these are the register 0x00 `DATA[23:17]`
+  and `DATA[13]` bits; over Protocol 2 the High Priority open-collector
+  byte (the Rx-antenna bit is not driven over Protocol 2)
+  ([radioberryd](docs/daemon.md#filter-board)). The service gets the `i2c`
+  group and `/dev/i2c-1`.
+- Driver: after each gateware load it reads back AD9866 register 0x04,
+  which sets the radio's 76.8 MHz clock, logs it, and repairs a wrong
+  value (the AD9866 start-up again, then the gateware again). A user's
+  10CL016 board on a Raspberry Pi 4 received at half the sample rate
+  after a cold boot until a reboot; a lost write to that register is
+  the suspected cause, not yet confirmed.
+- Users report that the 10CL016 images of 0.8.0, unchanged, receive and
+  transmit on 10CL016 boards on a Raspberry Pi 4 and on a 5; this project
+  has no 10CL016 board to test on ([CL016](gateware/docs/cl016.md)). The package description names both
   FPGAs.
 - [`LLMS.yaml`](LLMS.yaml): a map of the project for people and AI agents.
+- Version string: a build from source counts from the newest release tag
+  in the history (`tools/version.sh`); a build of 0.8.0 from `main`
+  reported `v0.6.1-9-ge25e1e4`. Packages built from a tag were right.
+- Documentation and the installed config: `frequency_ppm: 22.9` is one
+  board's figure; every board needs its own
+  ([Frequency calibration](docs/calibration.md)).
 
 ## 0.8.0 - 2026-11-30
 

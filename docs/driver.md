@@ -35,7 +35,9 @@ itself, so `dtparam=i2s=on` and audio overlays that claim it must be off.
   receiver. `poll()` reports a readable frame; a ring overrun gives
   `POLLERR`.
 - `write()` takes 16-bit I/Q TX samples.
-- ioctls send gateware commands and read the identity and statistics.
+- ioctls send gateware commands and read the identity and statistics. A
+  PTT hang time of 31 (address 0x17), which would disable the gateware's
+  transmit watchdog, is sent as 30.
   [driver/include/radioberry_ioctl.h](https://github.com/tomdionysus/corvus-radioberry/blob/main/driver/include/radioberry_ioctl.h)
   documents the ABI.
 - Closing the device sends the gateware a command that clears run, PTT,
@@ -53,8 +55,12 @@ itself, so `dtparam=i2s=on` and audio overlays that claim it must be off.
 The driver loads the board's image from `/lib/firmware` when it binds, at
 boot: the 10CL025 image, and if the FPGA rejects it (nSTATUS or CONF_DONE
 low) the 10CL016 image, which it then keeps using until the module is
-unloaded; the `fpga` parameter below fixes the choice. It publishes in
-`/sys/bus/spi/devices/spi0.0/`:
+unloaded; the `fpga` parameter below fixes the choice. After each load it
+reads back the AD9866 clock register and logs it (`dmesg` shows
+`AD9866 register 0x04 is 0x36`); a wrong value is repaired by setting the
+AD9866 up again, then by loading the image again
+([design](https://github.com/tomdionysus/corvus-radioberry/blob/main/driver/docs/design.md)).
+It publishes in `/sys/bus/spi/devices/spi0.0/`:
 
 | Attribute | Meaning |
 |---|---|
@@ -63,7 +69,7 @@ unloaded; the `fpga` parameter below fixes the choice. It publishes in
 | `transport` | `i2s` or `rp1-pio` |
 | `reload` | write 1 to reload the gateware (EBUSY while the device is open) |
 | `rx_stalled`, `rx_stalls` | 1 while no RX words have arrived for 200 ms with run set; how often that happened |
-| `counters` | the image's link and transmit counters |
+| `counters` | the image's link and transmit counters, one per line: `words_to_pi`, `tx_samples`, `tx_seq_gaps`, `tx_bad_frames`, `tx_overflows`, `tx_underruns`, `tx_realigns`, `status2`, `control`, `keying`, `link`, `driver_tx_late`, `driver_tx_fifo_errors` (on the Pi 5 the sequence, frame, realign and `driver_` lines stay 0) |
 | `tx_loopback` | 1 puts the AD9866 in digital loopback, PA lines held low, for a transmit self-test |
 
 After a reload the statistics restart from zero; if it fails, opening
@@ -79,7 +85,8 @@ the device gives ENODEV until a reload succeeds.
 | `tx_ring_kib` | 64 | TX ring size, KiB, rounded up to a power of two |
 | `debug` | 0 | 1: rate-limited diagnostics (each command with its reply, RX resyncs and dropped words per period, RX overruns, TX underruns); 2: every command and receiver-count change without rate limiting |
 
-The Pi 5's PIO clock dividers are in [Requirements and boards](platform.md). `debug` is
+The Pi 5's PIO clock dividers (`rx_clkdiv`, `tx_clkdiv`) are in
+[Requirements and boards](platform.md). `debug` is
 writable at run time in `/sys/module/radioberry/parameters/`.
 
 The module reloads with `rmmod radioberry; modprobe radioberry` (add

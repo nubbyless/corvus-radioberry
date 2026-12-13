@@ -46,6 +46,7 @@ otherwise ("no /dev/radioberry", or "/dev/radioberry is busy" while
 | poll reports frames, TX space and RX overrun | POLLIN and POLLOUT when ready; three receivers at 384 ksps left unread overrun the ring, `poll()` reports POLLERR, the statistics report and then clear the overrun |
 | short reads and partial TX samples are rejected | reads under a frame and writes of partial samples give EINVAL; a zero-length write returns 0 |
 | non-blocking writes fill the TX ring and it drains at 48 ksps | zero samples fill the ring to EAGAIN with PTT clear, then drain at 48 000 words a second (within 512) with no underruns |
+| TX samples flow after a gateware reload with TX in flight | three rounds: close with TX transfers waiting, reload through sysfs `reload`, then 4800 words in 100 ms (within 512) with PTT clear |
 | unknown ioctls fail with ENOTTY | an unknown ioctl number |
 | after close the gateware reports no transmit state | closing sends the safe command: PTT clear in the statistics and in the gateware's reply |
 | RX is idle while run is clear and resumes whole when it is set | no RX words for 300 ms after open and after a run-clear command (with a receiver-count change meanwhile); with run set again, three-receiver frames whole, more than 12 000 in 300 ms, no resyncs or dropped words, no stall |

@@ -22,6 +22,10 @@
 #include "session.hpp"
 #include "tx_policy.hpp"
 
+namespace radioberry::daemon {
+class FilterBoard;
+}
+
 namespace radioberry::daemon::p2 {
 
 // The transport: each packet goes out from one of the radio's ports, by
@@ -57,7 +61,8 @@ struct ServerCounters {
 class Server {
 public:
     Server(Identity identity, Control& control, SpscRing<TxBlock>& tx, Session& session,
-           TxPolicy& policy, std::function<p1::GatewareStatus()> status, Link& link);
+           TxPolicy& policy, std::function<p1::GatewareStatus()> status, Link& link,
+           daemon::FilterBoard* filter = nullptr);
     ~Server();
 
     // `port` is the offset from the base port the packet arrived on.
@@ -109,6 +114,7 @@ private:
     TxPolicy& policy_;
     std::function<p1::GatewareStatus()> status_;
     Link& link_;
+    daemon::FilterBoard* filter_ = nullptr;
 
     mutable std::mutex mutex_;
     bool running_ = false;

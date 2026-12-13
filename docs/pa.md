@@ -26,6 +26,10 @@ software.
 - No switched multi-band low-pass filter bank is visible; any real LPF has
   to be external.
 
+An N2ADR filter board is separate from this PA and is supported: the
+daemon drives its MCP23008 on `/dev/i2c-1` at address 0x20
+([Filter board](daemon.md#filter-board)).
+
 | Marking | Meaning |
 |---|---|
 | RB_RX, RB_TX (SMA, left edge) | cabled to the RadioBerry RX in and TX out |
@@ -65,8 +69,10 @@ the Pi. The gateware keys the radio from the key and PTT inputs (FPGA
 pins 120 and 121) only while the software has given the transmit
 permission: `radioberryd` gives it while a client holds MOX, and with
 `jack_keying: true` whenever a client owns the radio
-([radioberryd](daemon.md#sessions-and-transmit)). The paddle inputs (141
-and 142) are not read.
+([radioberryd](daemon.md#sessions-and-transmit)). While a client streams,
+the daemon also polls the gateware's status every 50 ms and reports the
+key and PTT input state back to the client, so the client enters MOX.
+The paddle inputs (141 and 142) are not read.
 
 ## Setting the bias
 
