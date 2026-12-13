@@ -8,7 +8,7 @@
 # Run as the normal Pi user, not root:
 #
 #   curl -fsSL -o /tmp/install-radioberry.sh \
-#     https://raw.githubusercontent.com/nubbyless/corvus-radioberry/pr/n2adr-filter-ptt/tools/install-from-source.sh
+#     https://raw.githubusercontent.com/nubbyless/corvus-radioberry/local-install-script/tools/install-from-source.sh
 #   less /tmp/install-radioberry.sh
 #   sh /tmp/install-radioberry.sh
 #
