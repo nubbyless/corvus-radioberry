@@ -24,6 +24,13 @@ that work's licence header and copyright line beneath the SPDX line.
 | openHPSDR Ethernet Protocol v4.x and Protocol 1 firmware sources | GPL-2.0 | Protocol 2 reference | https://github.com/TAPR/OpenHPSDR-Firmware |
 | Raspberry Pi Linux kernel, `rp1-pio` driver | GPL-2.0 | Kernel API the driver is built on | https://github.com/raspberrypi/linux |
 | liquid-dsp | MIT | DSP library linked by the daemon, `ft8rx` and `wsprrx` | https://github.com/jgaeddert/liquid-dsp |
+| spdlog | MIT | Logging library linked by the daemon | https://github.com/gabime/spdlog |
+| yaml-cpp | MIT | YAML library linked by the daemon and the tools | https://github.com/jbeder/yaml-cpp |
+| nlohmann/json | MIT | JSON library (header only) used by the tools | https://github.com/nlohmann/json |
+| libgpiod | LGPL-2.1-or-later | GPIO library linked by the tools | https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git |
+| libsystemd | LGPL-2.1-or-later | Journal logging, linked by `radioberryd` | https://github.com/systemd/systemd |
+| SoapySDR | BSL-1.0 | API the optional SoapySDR module is built on | https://github.com/pothosware/SoapySDR |
+| Catch2 | BSL-1.0 | Unit test framework; not in the packages | https://github.com/catchorg/Catch2 |
 | lookup3 hash (Bob Jenkins) | public domain | `hashlittle`, written out in `examples/wspr/src/wspr/codec.cpp` for WSPR's type 3 callsign hash | https://burtleburtle.net/bob/c/lookup3.c |
 | WSJT-X `wsprsim` and `wsprd` | GPL-3.0 | Reference output for `wspr_tests` and the decoder comparison; not linked, no code taken | https://wsjt.sourceforge.io/wsjtx.html |
 | ft8_lib | MIT | Message text code vendored in `examples/ft8/src/ft8_lib/` with its licence; the decoder in `examples/ft8/src/ft8/` is a C++ port of it, GPL-2.0-or-later here | https://github.com/kgoba/ft8_lib |

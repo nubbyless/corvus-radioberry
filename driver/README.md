@@ -5,13 +5,9 @@ Raspberry Pi 4 or 5, and the device tree overlay that enables it. It loads
 the board's gateware image into the FPGA, streams receive and transmit
 samples, and gives userspace one device, `/dev/radioberry`.
 
-| Board | Link to the FPGA | Gateware image |
-|---|---|---|
-| Raspberry Pi 5 | two RP1 PIO state machines with DMA | `radioberry-rpi5-pio.rbf`, `radioberry-rpi5-pio-cl016.rbf` |
-| Raspberry Pi 4 | I2S into the BCM2711 PCM block with DMA | `radioberry-rpi4-i2s.rbf`, `radioberry-rpi4-i2s-cl016.rbf` |
-
 The same module and overlay serve both boards; the driver picks the link
-from the SoC. Using the device, sysfs and the module parameters:
+from the SoC (Pi 4: I2S into the PCM block; Pi 5: RP1 PIO). Boards,
+images, the device, sysfs and the module parameters:
 [Kernel driver](../docs/driver.md).
 
 ## Layout
@@ -62,8 +58,7 @@ sudo insmod driver/kernel/radioberry.ko
 sudo systemctl start radioberry
 ```
 
-The driver loads its gateware image from `/lib/firmware` (the board's
-10CL025 image, then its 10CL016 image if the FPGA rejects it), where the
+The driver loads its gateware image from `/lib/firmware`, where the
 packages and `cmake --install` put them.
 
 ## Testing

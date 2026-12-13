@@ -51,7 +51,7 @@ commands; the driver turns them into these registers
 | 0x03 | STATUS | rw | 0 PLL locked, 1 AD9866 set up, 2 radio running, 3 link enabled, 4 receive FIFO was full, 5 ADC hit full scale, 6 a frame had a bad CRC; write 1s to clear 4..6 |
 | 0x04 | CONTROL | rw | 0 run, 1 restart (self-clearing), 2 PA allowed, 3 AD9866 digital loopback |
 | 0x05 | KEYING | rw | 0 PTT, 1 transmit permission; clears itself unless rewritten within about a second |
-| 0x06 | LINK | rw / ro | Pi 4: 0 enable, 15..8 bit clock divider (122.88 MHz / divider), 23..16 and 29..24 sampling point of the data from the Pi. Pi 5: reads 0 |
+| 0x06 | LINK | rw / ro | Pi 4: 0 enable, 15..8 bit clock divider (122.88 MHz / divider), 23..16 sampling point of the data from the Pi, 29..24 its word offset; change 31..1 only while 0 is clear. Pi 5: reads 0 |
 | 0x07 | CRC_ERR | ro | frames with a bad CRC |
 | 0x08 | FRAMES | ro | frames accepted |
 | 0x09 | FIFO_FULL | ro | times the receive FIFO refused a frame |
@@ -63,7 +63,7 @@ commands; the driver turns them into these registers
 | 0x0f | SEQ_GAPS | ro | Pi 4: transmit samples whose sequence number skipped; Pi 5: 0 |
 | 0x10 | TX_OVF | ro | transmit samples dropped, FIFO full |
 | 0x11 | TX_UNDER | ro | radio clocks the core wanted a sample while transmitting and found none |
-| 0x12 | STATUS2 | rw | as the reply's second status byte; write 1s to clear bits 3 and 4 (and 6 on the Pi 4) |
+| 0x12 | STATUS2 | rw | as the reply's second status byte: 0 transmitting from the core's CW or the jack's PTT, 1 jack key, 2 jack PTT, 3 a transmit sample was dropped, 4 the KEYING watchdog fired, 5 core transmitting, 6 Pi 4: a sequence gap or failed check, 7 loopback. Writing 1 to bit 4 clears it; bits 3 and 6 stay set once set |
 | 0x13 | TX_BAD | ro | Pi 4: frames whose flags failed their check; Pi 5: 0 |
 | 0x14 | REALIGNS | ro | Pi 4: times the sample/flags word phase moved; Pi 5: 0 |
 | 0x20 | RX_CONFIG | rw | 3..0 receivers less one, 9..8 rate (0 to 3: 48, 96, 192, 384 ksps) |
@@ -80,8 +80,9 @@ The radio core transmits only while CONTROL run and KEYING permission are
 set and something keys it: KEYING PTT, or the key jack's key or PTT input
 (debounced over 6 ms). KEYING clears itself unless rewritten, so a host
 that stops ends every one of them. The PA lines additionally need CONTROL
-PA allowed and loopback clear; envpa and envbias also need PA enable
-(TX_CONFIG bit 8). CW from the jack's key has a raised-cosine
+PA allowed and loopback clear: exttr follows that keying, inttr also needs
+PA enable (TX_CONFIG bit 8) or T/R relay disable clear, and envpa and
+envbias need PA enable. CW from the jack's key has a raised-cosine
 envelope, 4.1 ms up and down.
 
 ## Pi 5 link: RP1 PIO
@@ -108,7 +109,7 @@ rising edge, says a whole word fits. The edge that finds the shifter idle
 with ready high starts a word and carries no data; the 32 edges after it
 carry the word, most significant bit first: I in 31..16, Q in 15..0, each
 signed 16-bit. At the driver's default divider (25 MHz) a word takes about
-9 us, twice the 48 000 samples a second needed.
+9 us, more than twice the 48 000 samples a second needed.
 
 ## Pi 4 link: I2S
 

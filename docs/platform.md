@@ -12,9 +12,9 @@
 - Optional: the AURSINC "RadioBerry Preamp Board V2" (PCB marked PA5W V2)
   stacked on the RadioBerry, 1.5 to 3.5 W output ([PA5W V2](pa.md)).
 
-Use this project's gateware, installed with it. The original RadioBerry
-software's gateware images do not work with this driver; `rbprobe` names
-them if one is installed.
+The driver works only with this project's gateware, installed with it;
+the original software's images do not work with it
+([Coming from the original software](original-software.md)).
 
 The same packages and overlay serve both boards. The driver uses SPI0,
 I2C1 and GPIO 13, 22, 24, 26 and 27 to load and control the FPGA, and
@@ -28,6 +28,6 @@ these for the samples:
 | Notes | leave `dtparam=i2s=on` and audio HAT overlays out of `config.txt`: the driver uses the PCM block itself | driver parameters `rx_clkdiv` (default 2) and `tx_clkdiv` (8), the PIO clock dividers |
 
 Asked for more receivers than its link carries at a rate, `radioberryd`
-runs fewer. Samples move by DMA on both boards; on a Pi 4, piHPSDR at
-192 ksps used at most 13% CPU. The common driver parameters are in
-[Kernel driver](driver.md).
+runs fewer and sends the rest as zero. On a Pi 4, piHPSDR with one
+receiver at 192 ksps used at most 13% CPU ([Test results](testing.md)).
+The common driver parameters are in [Kernel driver](driver.md).

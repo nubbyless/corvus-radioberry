@@ -24,9 +24,14 @@
 rbprobe reads every layer above without needing the daemon.
 ```
 
+The optional SoapySDR module ([SoapySDR](soapy.md)) takes the daemon's
+place: it opens `/dev/radioberry` itself, through the daemon's device
+layer and transmit policy.
+
 Each component has its own README and design notes:
 [driver](https://github.com/tomdionysus/corvus-radioberry/blob/main/driver/README.md),
 [daemon](https://github.com/tomdionysus/corvus-radioberry/blob/main/daemon/README.md),
+[SoapySDR module](https://github.com/tomdionysus/corvus-radioberry/blob/main/soapy/README.md),
 [gateware](https://github.com/tomdionysus/corvus-radioberry/blob/main/gateware/README.md).
 C++20 everywhere except the kernel module and the ioctl ABI header, which
 are C; the gateware is SystemVerilog, its radio core wholly this

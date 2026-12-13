@@ -75,10 +75,10 @@ Docker does.
    tools/sim.sh failsafe
    ```
 
-   The script's header lists the others: each core block against the
-   Hermes-Lite 2 block it replaced, and the whole core against the
-   Hermes-Lite 2 based core it replaced (`corecmp`). `VERILATOR=1` runs most of
-   them under Verilator, far faster.
+   The script's header lists the others: core blocks against their
+   Hermes-Lite 2 counterparts or this project's reference models, and the
+   whole core against a Hermes-Lite 2 based core revision (`corecmp`).
+   `VERILATOR=1` runs most of them under Verilator, far faster.
 
 3. **Compile.** A few minutes each:
 
@@ -101,10 +101,9 @@ Docker does.
    ```
 
    The `strict` lines give the AD9866 transmit bus without its one
-   relaxed constraint: TX bit 4 (FPGA pin 105) is negative there on the
-   10CL025, and bits 1 and 4 on the 10CL016, known and accepted
-   ([docs/hardware-discovery.md](docs/hardware-discovery.md) section 4,
-   [docs/cl016.md](docs/cl016.md)). If a clock fails, try another fitter
+   relaxed constraint; their known failures are in
+   [docs/hardware-discovery.md](docs/hardware-discovery.md) section 4 and
+   [docs/cl016.md](docs/cl016.md). If a clock fails, try another fitter
    seed (`SEED=2 tools/build.sh rpi5-pio`) and record the one used in the
    project file.
 
@@ -124,7 +123,7 @@ stopped.
 | [docs/interfaces.md](docs/interfaces.md) | pins, the control protocol and registers, the PIO and I2S links |
 | [docs/hardware-discovery.md](docs/hardware-discovery.md) | what is known and measured about the board itself |
 | [docs/linktest-results.md](docs/linktest-results.md) | the I2S link measured with the link test image |
-| [docs/cl016.md](docs/cl016.md) | the 10CL016 images: fit, timing, testing on a CL016 board |
+| [docs/cl016.md](docs/cl016.md) | the 10CL016 images: fit, timing, loading, checking a CL016 board |
 | [docs/provenance.md](docs/provenance.md) | source archive, image hashes and seeds, licences |
 | [docs/toolchain.md](docs/toolchain.md) | Quartus Prime Lite: what to download, licence, Docker and native installs |
 | [docs/review.md](docs/review.md) | an external review: findings and progress |

@@ -7,9 +7,10 @@ in [interfaces.md](interfaces.md); the driver turns the Hermes-Lite 2
 commands clients send into them (`rb_hl2_translate()` in
 [rb_frame.h](../../driver/kernel/rb_frame.h)).
 
-Each block was written against the Hermes-Lite 2 block it replaced and is
-simulated against it ([tools/sim.sh](../tools/sim.sh)): bit for bit where
-the arithmetic is kept, otherwise within the tolerance stated below. From
+Each block is simulated against a reference ([tools/sim.sh](../tools/sim.sh)):
+the Hermes-Lite 2 block it corresponds to, or this project's exact or
+unshared model of it, bit for bit where the arithmetic is kept, otherwise
+within the tolerance stated below. From
 the Hermes-Lite 2 archive the images contain only data: the NCO's coarse
 sine table and the receive and transmit filters' coefficients
 ([provenance.md](provenance.md)).
@@ -19,9 +20,8 @@ sine table and the receive and transmit filters' coefficients
 The radio clock is 76.8 MHz (the AD9866's CLKOUT1 once the AD9866 is set
 up); the shared blocks run on a 153.6 MHz PLL output with its edges
 aligned. The ADC's input registers take their own 153.6 MHz PLL output,
-about 102 ps later, which centres the capture in the window the
-constraints give it (+0.109 ns setup slow model, +0.174 ns hold fast
-model).
+slightly later ([hardware-discovery.md](hardware-discovery.md)
+section 4).
 
 ## Receive
 
@@ -51,7 +51,7 @@ driver: `(Hz * 1876499845 + 2^24) >> 25`.
   one product for I and one for Q each, 8 multipliers in all. A receiver
   takes 122 cycles of the 153.6 MHz clock: three receivers at 384 ksps
   take about 386 of the 400 cycles between outputs, six at 192 ksps about
-  752 of 800, the most either link carries. A group that arrives while
+  752 of 800, the most the Pi 5's link carries. A group that arrives while
   the last is still being summed is dropped. Its output differs from the
   Hermes-Lite 2 filter's (which rounds each of 976 products) in the
   lowest bits: -118.2 dBFS rms, worst sample -106.7 dBFS. `firfold.sv`,
@@ -97,9 +97,10 @@ One state machine, with the Hermes-Lite 2 core's states and timings:
   above -80 dB of the carrier to 1.7 kHz from it (simulated).
 - The jack's PTT keys without samples.
 - Run clear stops everything. The image gates every keying input with
-  the transmit permission and its one-second watchdog;
-  `tools/sim.sh failsafe` stops the host under each path and checks the
-  core idle, the PA lines low and the AD9866's transmit path off.
+  the KEYING register's permission and watchdog
+  ([interfaces.md](interfaces.md)); `tools/sim.sh failsafe` stops the
+  host under each path and checks the core idle, the PA lines low and the
+  AD9866's transmit path off.
 
 Not carried: PureSignal, predistortion, CW from the samples' low bits
 (CWX), the VNA scanner.

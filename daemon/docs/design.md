@@ -3,9 +3,10 @@
 - The device layer (`src/device/`) sits behind an interface over
   `/dev/radioberry`, so protocol and policy tests run against a fake
   device. Two device threads (`rb-rx-device`, `rb-tx-device`) move data
-  between the driver and rings; a sender thread hands RX blocks to both
-  protocol servers; the main thread serves Protocol 1 and runs the session
-  and policy timers; a separate thread serves the Protocol 2 sockets.
+  between the driver and rings; a sender thread (`rb-rx-send`) hands RX
+  blocks to both protocol servers; the main thread serves Protocol 1 and
+  runs the session and policy timers; `rb-p2-network` serves the Protocol 2
+  sockets.
 - Protocol code sets command registers (`src/device/control.*`); the RX
   device thread sends them between its reads, so it always knows the frame
   layout it reads, and stamps PTT, run, the TX permission bit and PA
@@ -18,8 +19,9 @@
   C0 command set including PA enable and drive, UDP and TCP.
 - Protocol 2 (`src/p2/`): discovery, General, DDC and DUC specific, High
   Priority both ways, as many DDCs as the gateware has receivers, DDC I/Q
-  at 48 to 384 ksps, DUC I/Q at 192 ksps decimated to 48 ksps with
-  liquid-dsp (`src/dsp/`), sequence checking.
+  at 48 to 384 ksps (the gateware runs all receivers at the highest rate
+  asked for; slower DDCs are decimated), DUC I/Q at 192 ksps decimated to
+  48 ksps, both with liquid-dsp (`src/dsp/`), sequence checking.
 - Session (`src/session.*`): one client owns the radio. Timeout or any
   stream fault clears MOX, zeroes drive, latches a fault the client clears
   by releasing MOX, and logs the cause.

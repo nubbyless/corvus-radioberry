@@ -3,8 +3,9 @@
 Software for the
 [RadioBerry 2.x HF transceiver HAT](https://github.com/pa3gsb/Radioberry-2.x/wiki)
 on a Raspberry Pi 4 or 5: a kernel driver, `radioberryd` serving openHPSDR
-Protocol 1 and Protocol 2 to clients such as piHPSDR and WSJT-X,
-diagnostic tools, and the FPGA gateware. Installed as Debian packages.
+Protocol 1 and Protocol 2 to clients such as piHPSDR and WSJT-X, an
+optional SoapySDR module, diagnostic tools, and the FPGA gateware.
+Installed as Debian packages.
 
 Source: [github.com/tomdionysus/corvus-radioberry](https://github.com/tomdionysus/corvus-radioberry).
 
@@ -18,7 +19,7 @@ Source: [github.com/tomdionysus/corvus-radioberry](https://github.com/tomdionysu
 ## Reference
 
 - [Requirements and boards](platform.md): hardware, pins, capacity per Pi
-- [Kernels](kernels.md): 6.12 and 6.18 differences, tested kernels
+- [Kernels](kernels.md): DKMS builds, 6.12 and 6.18 differences, tested kernels
 - [radioberryd](daemon.md): configuration, protocols, clients
 - [SoapySDR](soapy.md): the optional module for SoapySDR programs
 - [Frequency calibration](calibration.md): measuring `frequency_ppm`
@@ -28,7 +29,7 @@ Source: [github.com/tomdionysus/corvus-radioberry](https://github.com/tomdionysu
 - [Building from source](building.md)
 - [The PA5W V2 amplifier board](pa.md)
 - [Example clients](examples.md): `ft8rx`, `wsprrx`, sample order
-- [Status](status.md): what works
+- [Status](status.md): what works, per component
 
 ## Development
 

@@ -42,6 +42,11 @@ Stop the service before running anything else that opens
 | `tx_watchdog_s` | `--tx-watchdog-s N` | `120` | longest continuous MOX, seconds |
 | `jack_keying` | `--jack-keying BOOL` | `false` | let the key jack key the radio while a client owns it, without MOX; needs `allow_tx` |
 | `log_level` | `--log-level LEVEL` | `info` | trace, debug, info, warn or error |
+| | `--version`, `-h`, `--help` | | print the version or the options and exit |
+
+A BOOL is `true`, `on`, `yes`, `false`, `off` or `no`; a boolean option
+given with no value means true (`--no-realtime` turns real-time off). An
+unknown key or a value out of range is an error.
 
 ## Sessions and transmit
 

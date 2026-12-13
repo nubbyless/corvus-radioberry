@@ -107,11 +107,11 @@ by tryboot, and stops if a boot comes up as another system:
 
 ```
 # the normal system (trixie)
-TOOLS=/root/rbtools sh tools/matrix/kmatrix.sh root@PI /root/kt RELEASE...
+TOOLS=DIR sh tools/matrix/kmatrix.sh root@PI OUTDIR RELEASE...
 # the second OS on partition 3
 FW=/mnt/fw BASE=/mnt/fw/tryboot.txt.bw CMDLINE=/mnt/fw/k-bw/cmdline.txt \
-    TOOLS=/root/rbtools HOSTNAME_EXPECT=HOST-bw \
-    sh tools/matrix/kmatrix.sh root@PI /root/ktbw RELEASE...
+    TOOLS=DIR HOSTNAME_EXPECT=HOST-bw \
+    sh tools/matrix/kmatrix.sh root@PI OUTDIR RELEASE...
 ```
 
 `TOOLS` is a directory on the Pi with `ft8rx` and `rbdrivertest` built

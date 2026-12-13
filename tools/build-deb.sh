@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Builds the Debian packages (radioberry, radioberry-dkms, radioberry-dev,
-# soapysdr-module-radioberry) on a Raspberry Pi 5 running Raspberry Pi OS
+# soapysdr-module-radioberry) on a Raspberry Pi 4 or 5 running Raspberry Pi OS
 # (trixie, arm64); without SoapySDR's headers, set
 # DEB_BUILD_PROFILES=pkg.radioberry.nosoapy for the first three. The version
 # comes from tools/version.sh: v0.2.0 gives 0.2.0, and a build 5 commits later

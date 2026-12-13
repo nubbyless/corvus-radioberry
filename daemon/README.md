@@ -12,9 +12,10 @@ it: [radioberryd](../docs/daemon.md).
 |---|---|
 | `src/device/` | the device layer: command registers, RX and TX pumps, statistics and faults |
 | `src/p1/`, `src/p2/` | Protocol 1 and Protocol 2 servers |
-| `src/dsp/` | the Protocol 2 transmit decimator (liquid-dsp) |
+| `src/dsp/` | the decimator (liquid-dsp): Protocol 2 DDCs below the gateware's rate, and TX I/Q |
 | `src/session.*`, `src/tx_policy.*` | who owns the radio, and when it may transmit |
 | `src/daemon.*`, `src/options.*`, `src/main.cpp` | the daemon, its options and config file |
+| `src/net.*`, `src/realtime.*`, `src/frequency.hpp`, `src/event.hpp` | sockets, real-time scheduling, frequency correction, thread wake-up |
 | `systemd/` | the unit, udev rule, sysusers entry, modules-load entry and the installed `config.yaml` |
 | `tests/` | unit tests (Catch2) against a fake device |
 | `docs/` | design |

@@ -96,8 +96,7 @@ node stays disabled and only its DMA requests are used. Each row counts
 | 61.440 MHz, 10 s | 0 or 1 two bits later | 19 558 400, 0, 0 | 19 556 798, 0 | |
 
 - Every rate is loss-free towards the Pi, up to 61.44 MHz: 1.92 million
-  32-bit words a second, 61.4 Mbit/s, more than six receivers at
-  192 ksps need (55.3 Mbit/s).
+  32-bit words a second.
 - Towards the FPGA every rate is loss-free once the FPGA samples at the
   right point; at 61.44 MHz that is two bit periods after its own clock
   edge.
@@ -152,12 +151,12 @@ So an FPGA reload is a pause, not a fault, for this transport.
   61.44 MHz, on one wire each way: 61.4 Mbit/s, more than the
   55.3 Mbit/s of six receivers' 24-bit values at 192 ksps. How many
   receivers that gives depends on the word format; with one value per
-  32-bit word, as the first receive image sends, it is four at 192 ksps.
+  32-bit word it is four at 192 ksps.
 - The Pi-to-FPGA direction needs its sampling point set by design.
 
 ## What it does not establish
 
-- Behaviour over hours, or on the other two boards.
+- Behaviour over hours, or on other boards.
 - The cost of a real transport (copy without checking) inside the
   driver.
 

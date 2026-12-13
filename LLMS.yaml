@@ -244,6 +244,21 @@ components:
     description: Uses the driver directly, not the daemon.
     path: soapy/
     interfaces: [SoapySDR device]
+    documentation: [soapy/README.md, docs/soapy.md]
+  - name: Tools
+    description: >-
+      rbprobe, which checks every layer from the Pi to the FPGA; rbcat and
+      rbctl, which use the driver without the daemon; p1probe and p2probe,
+      protocol test clients; and the CI, check, packaging and test matrix
+      scripts.
+    path: tools/
+    interfaces: [/dev/radioberry, openHPSDR Protocol 1, openHPSDR Protocol 2]
+    documentation: docs/tools.md
+  - name: Examples
+    description: ft8rx and wsprrx, receive-only FT8 and WSPR clients over Protocol 1 or 2. An optional build.
+    path: examples/
+    interfaces: [openHPSDR Protocol 1, openHPSDR Protocol 2]
+    documentation: docs/examples.md
 
 documentation:
   - title: Documentation index
@@ -263,6 +278,39 @@ documentation:
   - title: Status
     path: docs/status.md
     kind: reference
+  - title: radioberryd
+    path: docs/daemon.md
+    kind: reference
+    description: Configuration, protocols and client notes.
+  - title: Kernel driver
+    path: docs/driver.md
+    kind: reference
+  - title: Kernels
+    path: docs/kernels.md
+    kind: reference
+    description: How DKMS builds the driver, the differences between 6.12 and 6.18, and the tested kernels.
+  - title: Debian packages
+    path: docs/packaging.md
+    kind: reference
+  - title: Building from source
+    path: docs/building.md
+    kind: guide
+  - title: Frequency calibration
+    path: docs/calibration.md
+    kind: guide
+  - title: Troubleshooting
+    path: docs/troubleshooting.md
+    kind: guide
+  - title: Design
+    path: docs/design.md
+    kind: architecture
+  - title: Contributing
+    path: CONTRIBUTING.md
+    kind: contributing
+  - title: Licensing
+    path: docs/licensing.md
+    kind: reference
+    description: The licence and every third-party work used.
   - title: The board
     path: gateware/docs/hardware-discovery.md
     kind: reference
@@ -280,6 +328,25 @@ verification:
     path: gateware/sim/
     kind: tests
     description: Compares each block of the radio core with the Hermes-Lite 2 block it replaced.
+  - title: Tested kernels
+    path: docs/kernels.md
+    section: Tested kernels
+    kind: tests
+    description: The 6.12 and 6.18 kernels tested on each board, and the checks each passed.
+  - title: OS and kernel test matrix
+    path: docs/test-matrix.md
+    kind: tests
+    description: How to repeat the receive tests on every OS release and kernel on one Pi.
+  - title: Driver hardware tests
+    path: driver/docs/driver-tests.md
+    kind: tests
+  - title: Merge gate
+    path: tools/ci-pi.sh
+    kind: tests
+    description: >-
+      Format, SPDX, checkpatch, sparse, clang-tidy, the unit tests under the
+      release, sanitizer and coverage builds, the gateware simulations and the
+      driver hardware tests. .github/workflows/ci.yml runs it without hardware.
   - title: Gateware image hashes
     path: gateware/docs/provenance.md
     description: The source, tool version, seed and hash from which each image can be rebuilt byte for byte.

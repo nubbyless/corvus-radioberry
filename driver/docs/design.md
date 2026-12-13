@@ -8,13 +8,16 @@
 - `probe()` picks the board's transport from the SoC (`brcm,bcm2711` or
   `brcm,bcm2712`), loads that board's image with `request_firmware`
   (the 10CL025 image, then the 10CL016 image if the FPGA pulls nSTATUS
-  low or leaves CONF_DONE low; the `fpga` parameter fixes the choice), and polls the image's status over SPI
-  until it reports the AD9866 set up and the radio running. It then
-  checks the image's ID and CAPS registers (the right image for this
-  board), reads back AD9866 register 0x04 (0x36 once the radio's clock
-  is 76.8 MHz; if not, it runs the image's AD9866 start-up again, then
-  loads the image again) and starts the transport. Any failure unwinds
-  completely. A sysfs `reload` does the same.
+  low or leaves CONF_DONE low; the `fpga` parameter fixes the choice), and
+  polls the image over SPI for up to 4 s until its status reports the
+  AD9866 set up and the radio running and its ID and CAPS registers show
+  the right image for this board. It then reads back AD9866 register 0x04
+  and logs the value: 0x36 sets the radio's 76.8 MHz clock. If the value
+  is wrong it runs the image's AD9866 start-up again, then (with
+  `load_gateware`) loads the image again; if it is still wrong, or cannot
+  be read, the driver logs an error and carries on. Then it starts the
+  transport. A failure (the repair included) unwinds completely. A sysfs
+  `reload` does the same.
 - Control is the images' framed protocol
   ([rb_frame.h](../kernel/rb_frame.h),
   [gateware/docs/interfaces.md](../../gateware/docs/interfaces.md)): 8-byte
@@ -25,14 +28,16 @@
   frequencies, gain, drive and PA bits, TX timings), keeping the rules a
   Hermes-Lite 2 client expects (with one receiver and duplex clear,
   receiver 0 follows the transmitter). Commands the radio has no use for
-  write nothing. Then CONTROL (run, PA allowed, loopback) when it changes
+  write nothing. A PTT hang time of 31 at address 0x17, which would
+  disable the image's transmit watchdog, is lowered to 30
+  (`rb_cmd_sanitise()`). Then CONTROL (run, PA allowed, loopback) when it changes
   and KEYING (PTT, permission). The image must report ID "RBV3". KEYING
   clears itself in the image unless rewritten within a second, so while it
   is set a delayed work item rewrites it every 250 ms: a host that stops
   stops the transmitter. The reply bytes are built from the identity and
   the image's second status byte.
 - One mutex serialises commands. Closing the device sends a safe command
-  (run, PTT and permission clear) and then the defaults (one receiver at
+  (run, PTT, permission and PA allowed clear, drive 0) and then the defaults (one receiver at
   48 ksps), so the next client starts from a known layout.
 
 ## Receive and transmit

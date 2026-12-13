@@ -5,12 +5,12 @@ frequency it tunes is off by the same number of parts per million.
 `radioberryd` corrects this with one figure, `frequency_ppm`: positive if
 the radio tunes high. It applies to every band, receive and transmit.
 
-The installed config sets 22.9, the figure measured on one board. Boards
-differ: a board whose clock is accurate needs 0, and on it 22.9 puts
-every frequency about 229 Hz out at 10 MHz. Measure your own board
-before relying on its frequency display, with carriers on known
-frequencies (standard time and frequency stations) and WSJT-X's FreqCal
-mode, as below.
+The installed config sets 22.9, the figure measured on one board
+([Test results](testing.md)). Boards differ: a board whose clock is
+accurate needs 0, and on it 22.9 puts every frequency about 229 Hz out at
+10 MHz. Measure your own board before relying on its frequency display,
+with carriers on known frequencies (standard time and frequency stations)
+and WSJT-X's FreqCal mode, as below.
 
 ## What you need
 
@@ -67,8 +67,8 @@ Either:
 
 ## Set and check
 
-1. Put the figure in `/etc/radioberry/config.yaml`
-   (`frequency_ppm: 22.9`) and `sudo systemctl restart radioberry`.
+1. Put the figure in `/etc/radioberry/config.yaml` (for example
+   `frequency_ppm: 22.9`) and `sudo systemctl restart radioberry`.
 2. In FreqCal with Measure cleared, run the cycle again: each carrier
    now sits within a hertz or two of 1500 Hz.
 

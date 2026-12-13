@@ -4,7 +4,8 @@ Read this, [README.md](README.md), [TODO/ACTIVE.md](TODO/ACTIVE.md) (open
 work and standing decisions), [docs/design.md](docs/design.md) and the
 README of the component you are changing
 ([driver](driver/README.md), [daemon](daemon/README.md),
-[gateware](gateware/README.md)) before starting. Do not reopen a
+[gateware](gateware/README.md), [SoapySDR module](soapy/README.md))
+before starting. Do not reopen a
 standing decision in [TODO/ACTIVE.md](TODO/ACTIVE.md) without saying so.
 
 ## Repository layout
@@ -14,10 +15,14 @@ docs/      user documentation: quickstart, reference, design overview, test resu
 debian/    Debian packaging (built by tools/build-deb.sh)
 driver/    kernel module, device tree overlay, ABI header, logic tests, docs/
 daemon/    radioberryd: device layer, session, transmit policy, Protocols 1 and 2, systemd files, docs/
+soapy/     SoapySDR module (optional build), docs/
 gateware/  FPGA images, their RTL, the Hermes-Lite 2 source archive, build tools, docs/
 examples/  ft8rx and wsprrx, example FT8 and WSPR clients (optional build)
-tools/     rbprobe, rbcat, rbctl, p1probe, p2probe, shared library, driver tests, CI and check scripts
+tools/     rbprobe, rbcat, rbctl, protoprobe (p1probe, p2probe), shared library, driver tests,
+           OS and kernel matrix scripts, CI, check and packaging scripts
+cmake/     version, kernel module and instrumentation helpers
 TODO/      ACTIVE.md (open work), COMPLETED.md (done work), and the plans and notes open items link to
+LLMS.yaml  the project map for people and AI agents
 ```
 
 ## Branches and CI
@@ -32,28 +37,40 @@ TODO/      ACTIVE.md (open work), COMPLETED.md (done work), and the plans and no
   ([docs/packaging.md](docs/packaging.md)). Release packages are built
   from the tagged commit, so their version has no `+git` suffix.
 - Build and test on the Pi, not on the workstation. The Pi's address and
-  access details are kept outside this repository. Besides the README's
-  packages, development needs `sudo apt install clang-format-19 lcov rsync`
-  (format check, coverage report, `ci-pi.sh --remote`).
+  access details are kept outside this repository. Besides the packages in
+  [docs/building.md](docs/building.md), development needs
+  `sudo apt install clang-format-19 lcov rsync` (format check, coverage
+  report, `ci-pi.sh --remote`); `sparse`, `clang-tidy-19`, `verilator` and
+  `dtmerge` with the board device trees enable further checks.
 - [tools/ci-pi.sh](tools/ci-pi.sh) is the merge gate. On the Pi it runs
   the format check ([tools/check-format.sh](tools/check-format.sh),
   clang-format 19), the SPDX check
   ([tools/check-spdx.sh](tools/check-spdx.sh)), the version string check
-  ([tools/check-version.sh](tools/check-version.sh)), the kernel's `checkpatch.pl`
-  over the driver (no errors or warnings; set `CHECKPATCH` if it is not in
-  the kernel build tree's `scripts/`), `sparse` over the driver through
-  kbuild (no output), the release, sanitizer
-  and coverage builds with their tests, the driver hardware tests (skipped
-  while another program holds `/dev/radioberry`), and the coverage
-  summary; when the ABI header is installed it also builds the tools
-  against it and checks that no userspace compile sees `driver/include`.
+  ([tools/check-version.sh](tools/check-version.sh)), the kernel's
+  `checkpatch.pl` over the driver (no errors or warnings; set `CHECKPATCH`
+  if it is not in the kernel build tree's `scripts/`), `sparse` over the
+  driver through kbuild (no output), the release build with examples and
+  its tests, the overlay check
+  ([tools/check-overlay.sh](tools/check-overlay.sh)), `clang-tidy-19`, the
+  Verilator gateware simulations, the sanitizer and coverage builds with
+  their tests (coverage below `RADIOBERRY_COVERAGE_MIN` fails), and the
+  driver hardware tests (skipped while another program holds
+  `/dev/radioberry`); when the ABI header is installed it also builds the
+  tools against it and checks that no userspace compile sees
+  `driver/include`. A check whose tool is not installed is skipped and
+  says so. `RADIOBERRY_SOAPY=on|off|auto` sets whether the SoapySDR
+  module is built.
   From a workstation, `tools/ci-pi.sh --remote [user@]host` copies the
   working tree to the Pi and runs it there (it needs the main checkout,
   not a git worktree).
-- GitHub Actions runs `tools/ci-pi.sh --local` in a Debian trixie
-  container on every push to `main` and `develop` (no kernel module and no
-  hardware there), uploads the coverage report to Codecov, and runs CodeQL.
-  The Pi run stays the merge gate.
+- GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml))
+  runs `tools/ci-pi.sh --local` in a Debian trixie container, with and
+  without the SoapySDR module, on every push to `main` and `develop` and
+  on pull requests (no kernel module and no hardware there), and uploads
+  the coverage report from the run with it to Codecov. CodeQL
+  ([.github/workflows/codeql.yml](.github/workflows/codeql.yml)) scans the
+  userspace code on the same events and weekly. The Pi run stays the
+  merge gate.
 - `tools/check-format.sh --fix` applies clang-format 19, which the
   workstation may not have; run it on the Pi and copy the result back.
 - [CMakePresets.json](CMakePresets.json) has `default`, `asan`
@@ -83,7 +100,9 @@ TODO/      ACTIVE.md (open work), COMPLETED.md (done work), and the plans and no
   headers shared with userspace cannot use: `BIT()` is an `unsigned long`,
   and the ABI header is userspace API.
 - Dependencies come only from Debian trixie packages. Adding one means
-  adding it to the README's `apt install` line and
+  adding it to `Build-Depends` in [debian/control](debian/control), the
+  `apt install` line in [docs/building.md](docs/building.md), the package
+  lists in [.github/workflows/](.github/workflows/), and
   [docs/licensing.md](docs/licensing.md).
 - Every component has Catch2 tests aiming at complete coverage. Logic that
   touches hardware, files or sockets sits behind an interface so tests use
@@ -121,11 +140,15 @@ TODO/      ACTIVE.md (open work), COMPLETED.md (done work), and the plans and no
   record), personal names, callsigns, machine paths, addresses,
   hostnames, serials or other identifiers of the development hardware or
   its network. Describe hosts generically.
-- [README.md](README.md) holds only the overview, status, installation,
-  build options, roadmap, the AI statement and the licence. User
-  documentation goes in `docs/`; a component's development documents go
-  in its own `docs/`.
-- Name other files in the repository with relative Markdown links.
+- [README.md](README.md) holds only the overview, installation, the
+  interfaces, links to the documentation, the project map, the roadmap,
+  the AI statement, contributing and the licence. User documentation goes
+  in `docs/`; a component's development documents go in its own `docs/`.
+  Each fact lives in one document; others link to it. History goes only
+  in [CHANGELOG.md](CHANGELOG.md).
+- Name other files in the repository with relative Markdown links. The
+  exception is a link from `docs/` to a file outside it: `docs/` is also
+  served as a GitHub Pages site, so those links are full GitHub URLs.
 - [TODO/ACTIVE.md](TODO/ACTIVE.md) is the single list of open work; add
   items with an acceptance test. [TODO/COMPLETED.md](TODO/COMPLETED.md) is
   append-only at the top.

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Timing constraints for the rpi4-i2s receive build.
+# Timing constraints for the rpi4-i2s build.
 
 set_time_format -unit ns -decimal_places 3
 
