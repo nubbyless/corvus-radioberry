@@ -30,11 +30,14 @@ item is removed from here and recorded at the top of
 - Waiting on a user (Raspberry Pi 4, 10CL016, piHPSDR): choppy receive
   audio after a cold boot, cleared by a soft reboot; not seen on 10CL025
   boards on either Pi, and this project has no 10CL016 board, so the
-  10CL016 image is a suspect. Asked for: `rbcat` with the driver's debug
-  on in both states (board at power-up, link or client); the kernel log's
-  image-load lines from both boots (under `fpga=auto` a cold boot first
-  has the 10CL025 image rejected); then, if needed, a cold boot with
-  `fpga=cl016`, and a gateware `reload` in place of the soft reboot.
+  10CL016 image is a suspect. His `rbcat --rate 192` (2026-12-13): after
+  the cold boot 95998 frames/s (half of 192000) and receiver level
+  -98.4 dBFS; after the soft reboot 192010 frames/s and -74.3 dBFS; no
+  resyncs, drops or overruns in either. Kernel log identical both boots:
+  10CL025 image rejected, 10CL016 image configured, same commands and
+  replies. Next asks: in the bad state, `rbcat` at 48 and 96 (is it
+  always half?), then a gateware `reload` (does reconfiguring the FPGA
+  clear it?); if needed, a cold boot with `fpga=cl016`.
 - Waiting on the board owner: the stage 0 bench session of the
   predistortion plan.
 
