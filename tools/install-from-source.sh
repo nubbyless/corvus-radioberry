@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Build and install corvus-radioberry from source on a fresh 64-bit
-# Raspberry Pi OS, then enable I2C and the RadioBerry overlay, install safe
-# transmit defaults, delay radioberry.service, and enable it at boot.
+# Raspberry Pi OS, then enable I2C and the RadioBerry overlay, delay
+# radioberry.service, and enable it at boot.
 #
 # Run as the normal Pi user, not root:
 #
@@ -19,7 +19,6 @@
 #   RADIOBERRY_JOBS       build parallelism (default: 2)
 #   RADIOBERRY_DELAY      service start delay in seconds (default: 5)
 #   RADIOBERRY_TESTS      1 to build and run tests (default: 0)
-#   RADIOBERRY_CONFIGURE  0 to leave /etc/radioberry/config.yaml alone
 #   RADIOBERRY_REBOOT     1 to reboot at the end
 set -eu
 
@@ -28,14 +27,13 @@ branch=${RADIOBERRY_BRANCH:-pr/n2adr-filter-ptt}
 jobs=${RADIOBERRY_JOBS:-2}
 delay=${RADIOBERRY_DELAY:-5}
 tests=${RADIOBERRY_TESTS:-0}
-configure=${RADIOBERRY_CONFIGURE:-1}
 reboot=${RADIOBERRY_REBOOT:-0}
 
 usage() {
     cat <<'EOF'
 Build and install corvus-radioberry from source on a fresh 64-bit
-Raspberry Pi OS, then enable the overlay, apply safe first-run transmit
-defaults, delay radioberry.service, and enable it at boot.
+Raspberry Pi OS, then enable the overlay, delay radioberry.service, and
+enable it at boot.
 
 Usage: tools/install-from-source.sh [options]
 
@@ -46,15 +44,12 @@ Options:
   --delay N           service start delay in seconds (default: 5)
   --tests             build and run tests
   --no-tests          skip tests (default)
-  --configure         apply safe first-run transmit settings (default)
-  --no-configure      leave /etc/radioberry/config.yaml alone
   --reboot            reboot at the end
   --no-reboot         do not reboot (default)
   -h, --help          show this help
 
 Environment: RADIOBERRY_REPO, RADIOBERRY_BRANCH, RADIOBERRY_DIR,
-RADIOBERRY_JOBS, RADIOBERRY_DELAY, RADIOBERRY_TESTS,
-RADIOBERRY_CONFIGURE, RADIOBERRY_REBOOT.
+RADIOBERRY_JOBS, RADIOBERRY_DELAY, RADIOBERRY_TESTS, RADIOBERRY_REBOOT.
 EOF
 }
 
@@ -66,8 +61,6 @@ while [ $# -gt 0 ]; do
         --delay) [ $# -ge 2 ] || { usage >&2; exit 2; }; delay=$2; shift 2 ;;
         --tests) tests=1; shift ;;
         --no-tests) tests=0; shift ;;
-        --configure) configure=1; shift ;;
-        --no-configure) configure=0; shift ;;
         --reboot) reboot=1; shift ;;
         --no-reboot) reboot=0; shift ;;
         -h | --help) usage; exit 0 ;;
@@ -88,9 +81,6 @@ case $delay in
 esac
 if [ "$tests" != 0 ] && [ "$tests" != 1 ]; then
     echo "RADIOBERRY_TESTS must be 0 or 1" >&2; exit 2
-fi
-if [ "$configure" != 0 ] && [ "$configure" != 1 ]; then
-    echo "RADIOBERRY_CONFIGURE must be 0 or 1" >&2; exit 2
 fi
 if [ "$reboot" != 0 ] && [ "$reboot" != 1 ]; then
     echo "RADIOBERRY_REBOOT must be 0 or 1" >&2; exit 2
@@ -168,22 +158,6 @@ if ! grep -qxF 'dtoverlay=radioberry' /boot/firmware/config.txt; then
     echo 'dtoverlay=radioberry' | sudo tee -a /boot/firmware/config.txt >/dev/null
 fi
 
-if [ "$configure" = 1 ]; then
-    config=/etc/radioberry/config.yaml
-    if [ ! -f "$config" ]; then
-        echo "missing $config after install" >&2
-        exit 1
-    fi
-    echo "== applying safe first-run transmit settings"
-    if grep -q '^allow_tx: false$' "$config"; then
-        sudo sed -i 's/^allow_tx:.*/allow_tx: true/' "$config"
-    fi
-    if grep -q '^drive_ceiling: 150$' "$config"; then
-        sudo sed -i 's/^drive_ceiling:.*/drive_ceiling: 0/' "$config"
-    fi
-    sudo grep -E '^(allow_tx|allow_pa|drive_ceiling|jack_keying):' "$config"
-fi
-
 echo "== delaying radioberry.service by $delay seconds"
 sudo install -d -m 0755 /etc/systemd/system/radioberry.service.d
 printf '%s\n' '[Service]' "ExecStartPre=/bin/sleep $delay" |
@@ -209,7 +183,7 @@ After it comes back, check:
   systemctl status radioberry --no-pager
   journalctl -u radioberry -b --no-pager -n 50
 
-drive_ceiling is 0 for a safe first boot. Edit /etc/radioberry/config.yaml
-when you are ready to transmit.
+Before transmitting, edit /etc/radioberry/config.yaml (`allow_tx`,
+`allow_pa`, `drive_ceiling`) and restart the service.
 EOF
 fi
