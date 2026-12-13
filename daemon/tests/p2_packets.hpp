@@ -84,6 +84,7 @@ struct HighPriorityBytes {
     std::uint32_t duc = 0;
     std::uint8_t drive = 0;
     std::uint8_t attenuation = 0;
+    std::uint8_t open_collector = 0;
 };
 
 inline std::vector<std::uint8_t> high_priority_packet(std::uint32_t sequence,
@@ -97,6 +98,7 @@ inline std::vector<std::uint8_t> high_priority_packet(std::uint32_t sequence,
     }
     put_be32(p, 329, h.duc);
     p[345] = h.drive;
+    p[1401] = h.open_collector;
     p[1443] = h.attenuation;
     return p;
 }

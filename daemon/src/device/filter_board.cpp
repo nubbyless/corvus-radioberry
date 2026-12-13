@@ -36,8 +36,7 @@ public:
     N2adrBoard(const N2adrBoard&) = delete;
     N2adrBoard& operator=(const N2adrBoard&) = delete;
 
-    void config(std::uint32_t data) override {
-        const std::uint8_t value = n2adr_byte(data);
+    void config(std::uint8_t value) override {
         if (last_ == value) {
             return;
         }
@@ -60,6 +59,10 @@ std::uint8_t n2adr_byte(std::uint32_t data) {
     const auto c2 = static_cast<std::uint8_t>(data >> 16);  // DATA[23:16]
     const auto c3 = static_cast<std::uint8_t>(data >> 8);   // DATA[15:8]
     return static_cast<std::uint8_t>(((c3 & 0x20u) << 2) | ((c2 & 0xfeu) >> 1));
+}
+
+std::uint8_t n2adr_byte_from_oc(std::uint8_t open_collector) {
+    return static_cast<std::uint8_t>((open_collector >> 1) & 0x7fu);
 }
 
 std::unique_ptr<FilterBoard> open_n2adr(int bus) {

@@ -95,7 +95,7 @@ Daemon::Daemon(Device& device, const DaemonOptions& options)
               const DeviceSnapshot s = service_.snapshot();
               return p1::GatewareStatus{s.cw_or_ptt, s.external_cw_key};
           },
-          p2_network_) {
+          p2_network_, filter_.get()) {
     server_.set_frequency_ppm(options.frequency_ppm);
     server_.set_iq_convention(options.iq_convention);
     p2_server_.set_frequency_ppm(options.frequency_ppm);

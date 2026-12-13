@@ -52,12 +52,15 @@ unknown key or a value out of range is an error.
 
 An N2ADR filter board (an MCP23008 at I2C address 0x20 on `/dev/i2c-1`)
 is optional. At start the daemon opens it, sets every pin as an output and
-low, and from then sends it the client's register 0x00 control byte the
-way a Hermes-Lite 2 does: the open-collector outputs (`DATA[23:17]` of
-register 0x00) as bits 6 to 0 and the Rx-antenna bit (`DATA[13]`) as bit 7.
-The client's filter selection then switches the board's relays. Without a
-board the daemon logs that at start and runs unchanged; the service has
-the `i2c` group and `/dev/i2c-1` for it. This is Protocol 1 only for now.
+low, and from then sends it the client's open-collector state the way a
+Hermes-Lite 2 does: over Protocol 1, the open-collector outputs
+(`DATA[23:17]` of register 0x00) as bits 6 to 0 and the Rx-antenna bit
+(`DATA[13]`) as bit 7; over Protocol 2, the High Priority open-collector
+byte (bits 7 to 1, sent as the outputs shifted left by one) as bits 6 to 0
+(the optional Rx-antenna bit is not driven over Protocol 2). The client's
+filter selection then switches the board's relays. Without a board the
+daemon logs that at start and runs unchanged; the service has the `i2c`
+group and `/dev/i2c-1` for it.
 
 ## Sessions and transmit
 

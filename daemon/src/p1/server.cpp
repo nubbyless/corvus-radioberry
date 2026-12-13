@@ -193,7 +193,7 @@ void Server::apply_locked(const HostCommand& c) {
         pending_ack_ = c;
     }
     if (filter_ != nullptr && c.address == Control::kGeneral) {
-        filter_->config(c.data);
+        filter_->config(daemon::n2adr_byte(c.data));
     }
     std::uint32_t data = c.data;
     if (c.address == Control::kGeneral) {
