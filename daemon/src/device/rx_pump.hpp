@@ -37,6 +37,10 @@ public:
     struct Options {
         std::chrono::nanoseconds stats_period = std::chrono::milliseconds(100);
         int wait_ms = 10;  // longest wait for frames while run is set
+        // How often to ask the gateware for its status while run is set, so
+        // the key jack and external PTT state reaches clients even when no
+        // client command changes.
+        std::chrono::nanoseconds status_period = std::chrono::milliseconds(50);
     };
 
     RxPump(Device& device, Control& control, SpscRing<RxBlock>& ring, Monitor& monitor,
@@ -47,15 +51,16 @@ public:
 
     // Reads the current layout from the driver. False on a device error.
     bool start();
-    // One pass: sends every queued command, then waits for frames, a new
-    // command (Control notifies) or wake(). With run set it waits up to
-    // wait_ms and polls the statistics when due; with run clear nothing
-    // streams and it waits without limit, so an idle radio costs no
-    // wake-ups. Statistics are also polled when an RX overrun or a device
-    // error is pending. Reads into one block; when the ring is full the
-    // block is read and dropped, and an rx-queue-full fault is reported
-    // once until a block is delivered again. Returns false after a device
-    // error, which is reported as a fault and ends the pump.
+    // One pass: sends every queued command and, while run is set, the
+    // gateware status poll when due, then waits for frames, a new command
+    // (Control notifies) or wake(). With run set it waits up to wait_ms and
+    // polls the statistics when due; with run clear nothing streams and it
+    // waits without limit, so an idle radio costs no wake-ups. Statistics
+    // are also polled when an RX overrun or a device error is pending. Reads
+    // into one block; when the ring is full the block is read and dropped,
+    // and an rx-queue-full fault is reported once until a block is delivered
+    // again. Returns false after a device error, which is reported as a
+    // fault and ends the pump.
     bool step();
     // Ends the current wait at once (for stopping). Thread-safe.
     void wake() const noexcept { wake_.signal(); }
@@ -89,6 +94,7 @@ private:
     Event wake_;
     RxBlock scratch_;
     std::chrono::nanoseconds last_stats_{};
+    std::chrono::nanoseconds last_status_{};
     std::uint64_t sequence_ = 0;
     bool dropping_ = false;
 

@@ -75,6 +75,12 @@ group and `/dev/i2c-1` for it.
   stops refreshing it. The daemon gives that permission while a client
   holds MOX, and with `jack_keying: true` also while a client owns the
   radio (never PTT; PA enable still only with MOX).
+- While a client streams, the daemon reads the gateware's status every
+  50 ms with a command that writes no register, then reports the key jack
+  and external PTT state to the client as C0 bit 0 (Protocol 1) or High
+  Priority status bit 0 (Protocol 2) even when the client sends no
+  commands. This is independent of `jack_keying`: that option only
+  decides whether the radio itself keys from the jack.
 - These faults drop MOX, which stays dropped until the client releases
   it: an invalid TX block, a full RX queue, a device error, a full TX
   queue, a gap in the host sequence (Protocol 1 host packets, Protocol 2

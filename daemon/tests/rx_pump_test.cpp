@@ -177,6 +177,47 @@ TEST_CASE("statistics are polled on their period and on an overrun", "[rx]") {
     CHECK(rig.faults[0].count == 8);
 }
 
+TEST_CASE("while streaming, the gateware status is polled so the key jack reaches clients",
+          "[rx]") {
+    Rig rig;
+    REQUIRE(rig.pump.start());
+    rig.control.set_run(true);
+    REQUIRE(rig.pump.flush_commands());
+    REQUIRE(rig.device.commands.empty());
+
+    // Not due yet: no poll and no fresh status.
+    rig.now = 49ms;
+    rig.device.reply.cw_or_ptt = true;
+    REQUIRE(rig.pump.step());
+    CHECK(rig.device.commands.empty());
+    CHECK_FALSE(rig.pump.cw_or_ptt());
+
+    // Due: one read-only status command carries the new key/PTT state.
+    rig.now = 50ms;
+    REQUIRE(rig.pump.step());
+    REQUIRE(rig.device.commands.size() == 1);
+    CHECK(rig.device.commands[0].address == Control::kStatus);
+    CHECK(rig.pump.cw_or_ptt());
+
+    // Not again until the next period.
+    rig.device.reply.cw_or_ptt = false;
+    rig.now = 99ms;
+    REQUIRE(rig.pump.step());
+    CHECK(rig.device.commands.size() == 1);
+    CHECK(rig.pump.cw_or_ptt());
+
+    rig.now = 100ms;
+    REQUIRE(rig.pump.step());
+    REQUIRE(rig.device.commands.size() == 2);
+    CHECK_FALSE(rig.pump.cw_or_ptt());
+
+    // Only a streaming radio is polled.
+    rig.control.set_run(false);
+    rig.now = 200ms;
+    REQUIRE(rig.pump.step());
+    CHECK(rig.device.commands.size() == 2);
+}
+
 TEST_CASE("a full ring drops blocks and reports once until it drains", "[rx]") {
     Rig rig;
     REQUIRE(rig.pump.start());

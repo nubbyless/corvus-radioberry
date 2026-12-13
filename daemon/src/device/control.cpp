@@ -11,6 +11,9 @@ void Control::set(const Command& command) {
         throw std::invalid_argument("command address " + std::to_string(command.address) +
                                     " above 0x3f");
     }
+    if (command.address == kStatus) {
+        throw std::invalid_argument("command address 0x3f is the status poll");
+    }
     if (command.ptt || (command.flags & ~Command::kRun) != 0) {
         throw std::invalid_argument("command carries transmit bits; use set_transmit");
     }
@@ -45,6 +48,14 @@ void Control::set_run(bool run) {
         }
         run_ = run;
         bits_changed_ = true;
+    }
+    notify();
+}
+
+void Control::poll() {
+    {
+        const std::lock_guard lock(mutex_);
+        queue_locked(kStatus, false);
     }
     notify();
 }
@@ -120,7 +131,12 @@ Command Control::stamp_locked(std::uint8_t address) {
     c.ptt = transmit_.ptt;
     c.data = values_[address].value_or(0);
     bits_changed_ = false;
-    last_sent_ = address;
+    // A status poll carries the transmit bits in its frame but writes no
+    // register, so it cannot stand in for the last register on a later
+    // change.
+    if (address != kStatus) {
+        last_sent_ = address;
+    }
     return c;
 }
 

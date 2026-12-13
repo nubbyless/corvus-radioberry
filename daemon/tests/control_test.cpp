@@ -47,6 +47,7 @@ TEST_CASE("registers go out once each, latest value, in order of first set", "[c
 TEST_CASE("registers refuse transmit bits and a disabled TX watchdog", "[control]") {
     Control control;
     CHECK_THROWS_AS(control.set(reg(0x40, 0)), std::invalid_argument);
+    CHECK_THROWS_AS(control.set(reg(Control::kStatus, 0)), std::invalid_argument);
     Command ptt = reg(0x02, 1);
     ptt.ptt = true;
     CHECK_THROWS_AS(control.set(ptt), std::invalid_argument);
@@ -158,4 +159,27 @@ TEST_CASE("safe clears the transmit bits and sends 0x09 first, hazards cleared",
     CHECK(d->address == 0x09);
     CHECK(d->data == 0);
     CHECK_FALSE(fresh.next());
+}
+
+TEST_CASE("a status poll reads the gateware and leaves the last register intact", "[control]") {
+    Control control;
+    control.set_run(true);
+    control.set(reg(0x01, 14074000));
+    control.next();
+    control.poll();
+    CHECK(control.pending() == 1);
+    const auto poll = control.next();
+    REQUIRE(poll);
+    CHECK(poll->address == Control::kStatus);
+    CHECK(poll->data == 0);
+    CHECK(poll->flags == Command::kRun);
+    CHECK_FALSE(poll->ptt);
+
+    // A later transmit change is carried by the register, not the poll.
+    control.set_transmit({true, false, false});
+    const auto carrier = control.next();
+    REQUIRE(carrier);
+    CHECK(carrier->address == 0x01);
+    CHECK(carrier->ptt);
+    CHECK_FALSE(control.next());
 }

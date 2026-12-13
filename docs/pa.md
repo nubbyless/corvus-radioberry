@@ -69,8 +69,10 @@ the Pi. The gateware keys the radio from the key and PTT inputs (FPGA
 pins 120 and 121) only while the software has given the transmit
 permission: `radioberryd` gives it while a client holds MOX, and with
 `jack_keying: true` whenever a client owns the radio
-([radioberryd](daemon.md#sessions-and-transmit)). The paddle inputs (141
-and 142) are not read.
+([radioberryd](daemon.md#sessions-and-transmit)). While a client streams,
+the daemon also polls the gateware's status every 50 ms and reports the
+key and PTT input state back to the client, so the client enters MOX.
+The paddle inputs (141 and 142) are not read.
 
 ## Setting the bias
 

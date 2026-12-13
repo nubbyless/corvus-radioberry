@@ -5,6 +5,12 @@ packages carry the same number.
 
 ## Unreleased
 
+- The daemon polls the gateware's status every 50 ms while a client
+  streams, so an external key or foot-pedal PTT on the key jack is
+  reported to the client (Protocol 1 C0 bit 0, Protocol 2 High Priority
+  status bit 0) even when the client sends no commands. The
+  radio already keyed from the jack; the client now sees the state and
+  enters MOX ([radioberryd](docs/daemon.md#sessions-and-transmit)).
 - The daemon drives an N2ADR filter board (an MCP23008 at I2C address
   0x20 on `/dev/i2c-1`): it opens the board at start and sends it the
   client's Protocol 1 register 0x00 open-collector and Rx-antenna bits the
