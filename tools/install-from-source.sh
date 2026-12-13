@@ -8,13 +8,13 @@
 # Run as the normal Pi user, not root:
 #
 #   curl -fsSL -o /tmp/install-radioberry.sh \
-#     https://raw.githubusercontent.com/nubbyless/corvus-radioberry/local-install-script/tools/install-from-source.sh
+#     https://raw.githubusercontent.com/nubbyless/corvus-radioberry/main/tools/install-from-source.sh
 #   less /tmp/install-radioberry.sh
 #   sh /tmp/install-radioberry.sh
 #
 # Environment overrides:
 #   RADIOBERRY_REPO       git URL (default: the fork with the fixes)
-#   RADIOBERRY_BRANCH     git branch (default: pr/n2adr-filter-ptt)
+#   RADIOBERRY_BRANCH     git branch (default: main)
 #   RADIOBERRY_DIR        work tree (default: this repo, else ~/corvus-radioberry)
 #   RADIOBERRY_JOBS       build parallelism (default: from installed memory)
 #   RADIOBERRY_DELAY      service start delay in seconds (default: 5)
@@ -23,7 +23,7 @@
 set -eu
 
 repo=${RADIOBERRY_REPO:-https://github.com/nubbyless/corvus-radioberry.git}
-branch=${RADIOBERRY_BRANCH:-pr/n2adr-filter-ptt}
+branch=${RADIOBERRY_BRANCH:-main}
 jobs=${RADIOBERRY_JOBS:-}
 delay=${RADIOBERRY_DELAY:-5}
 tests=${RADIOBERRY_TESTS:-0}
@@ -38,7 +38,7 @@ enable it at boot.
 Usage: tools/install-from-source.sh [options]
 
 Options:
-  --branch NAME       git branch (default: pr/n2adr-filter-ptt)
+  --branch NAME       git branch (default: main)
   --dir DIR           work tree (default: this repo, else ~/corvus-radioberry)
   --jobs N            build parallelism (default: from installed memory)
   --delay N           service start delay in seconds (default: 5)
