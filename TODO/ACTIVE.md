@@ -35,9 +35,12 @@ item is removed from here and recorded at the top of
   -98.4 dBFS; after the soft reboot 192010 frames/s and -74.3 dBFS; no
   resyncs, drops or overruns in either. Kernel log identical both boots:
   10CL025 image rejected, 10CL016 image configured, same commands and
-  replies. Next asks: in the bad state, `rbcat` at 48 and 96 (is it
-  always half?), then a gateware `reload` (does reconfiguring the FPGA
-  clear it?); if needed, a cold boot with `fpga=cl016`.
+  replies. The good boot also had the 10CL025 image rejected, so the
+  fallback is not the cause; both boots configure the FPGA, and they
+  differ only in how long the board had been powered. At most one more
+  ask: a gateware `reload` in the bad state (also a workaround if it
+  works). Our side: read the gateware's start-up (clock, ADC set-up) for
+  anything that depends on time since power-on.
 - Waiting on the board owner: the stage 0 bench session of the
   predistortion plan.
 
