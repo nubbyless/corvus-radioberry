@@ -6,8 +6,9 @@ packages carry the same number.
 ## Unreleased
 
 - `tools/install-from-source.sh`: builds and installs on a fresh 64-bit
-  Raspberry Pi OS, enables the overlay, delays `radioberry.service` by
-  five seconds, and enables it at boot.
+  Raspberry Pi OS, choosing a build parallelism from installed memory,
+  enables the overlay, delays `radioberry.service` by five seconds, and
+  enables it at boot.
 - The daemon polls the gateware's status every 50 ms while a client
   streams, so an external key or foot-pedal PTT on the key jack is
   reported to the client (Protocol 1 C0 bit 0, Protocol 2 High Priority

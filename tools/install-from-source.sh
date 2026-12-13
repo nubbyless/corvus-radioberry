@@ -16,7 +16,7 @@
 #   RADIOBERRY_REPO       git URL (default: the fork with the fixes)
 #   RADIOBERRY_BRANCH     git branch (default: pr/n2adr-filter-ptt)
 #   RADIOBERRY_DIR        work tree (default: this repo, else ~/corvus-radioberry)
-#   RADIOBERRY_JOBS       build parallelism (default: 2)
+#   RADIOBERRY_JOBS       build parallelism (default: from installed memory)
 #   RADIOBERRY_DELAY      service start delay in seconds (default: 5)
 #   RADIOBERRY_TESTS      1 to build and run tests (default: 0)
 #   RADIOBERRY_REBOOT     1 to reboot at the end
@@ -24,7 +24,7 @@ set -eu
 
 repo=${RADIOBERRY_REPO:-https://github.com/nubbyless/corvus-radioberry.git}
 branch=${RADIOBERRY_BRANCH:-pr/n2adr-filter-ptt}
-jobs=${RADIOBERRY_JOBS:-2}
+jobs=${RADIOBERRY_JOBS:-}
 delay=${RADIOBERRY_DELAY:-5}
 tests=${RADIOBERRY_TESTS:-0}
 reboot=${RADIOBERRY_REBOOT:-0}
@@ -40,7 +40,7 @@ Usage: tools/install-from-source.sh [options]
 Options:
   --branch NAME       git branch (default: pr/n2adr-filter-ptt)
   --dir DIR           work tree (default: this repo, else ~/corvus-radioberry)
-  --jobs N            build parallelism (default: 2)
+  --jobs N            build parallelism (default: from installed memory)
   --delay N           service start delay in seconds (default: 5)
   --tests             build and run tests
   --no-tests          skip tests (default)
@@ -73,9 +73,11 @@ if [ "$(id -u)" -eq 0 ]; then
     exit 1
 fi
 
-case $jobs in
-    '' | *[!0-9]*) echo "invalid jobs: $jobs" >&2; exit 2 ;;
-esac
+if [ -n "$jobs" ]; then
+    case $jobs in
+        *[!0-9]* | 0) echo "invalid jobs: $jobs" >&2; exit 2 ;;
+    esac
+fi
 case $delay in
     '' | *[!0-9]*) echo "invalid delay: $delay" >&2; exit 2 ;;
 esac
@@ -84,6 +86,19 @@ if [ "$tests" != 0 ] && [ "$tests" != 1 ]; then
 fi
 if [ "$reboot" != 0 ] && [ "$reboot" != 1 ]; then
     echo "RADIOBERRY_REBOOT must be 0 or 1" >&2; exit 2
+fi
+
+if [ -z "$jobs" ]; then
+    ncpu=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
+    mem_kb=$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo 2>/dev/null || echo 0)
+    if [ "$mem_kb" -le 3145728 ]; then
+        jobs=1
+    elif [ "$mem_kb" -le 7340032 ]; then
+        jobs=2
+    else
+        jobs=4
+    fi
+    [ "$jobs" -le "$ncpu" ] || jobs=$ncpu
 fi
 
 packages="git ca-certificates build-essential cmake pkg-config device-tree-compiler
