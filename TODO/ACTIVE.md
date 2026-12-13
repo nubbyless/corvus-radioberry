@@ -25,26 +25,27 @@ item is removed from here and recorded at the top of
 
 ## Resume here
 
-- In progress: nothing.
+- Driver AD9866 clock check merged to develop without a Pi 4 run (owner,
+  2026-12-13; the Pi 4 was unreachable). Background: a user's 10CL016
+  board on a Pi 4 gave 95998 frames/s (half) and -98.4 dBFS from
+  `rbcat --rate 192` after a cold boot, 192010 and -74.3 after a soft
+  reboot; the hypothesis is a lost write of AD9866 0x04 = 0x36. Owed:
+  on the Pi 4, insmod the module, dmesg shows 0x36, rbcat 192 at full
+  rate, sysfs reload logs the check; restore the packaged module. The
+  repair path cannot be forced on our 10CL025 board; the user's next
+  boot log confirms or rules out the cause.
 - Next: any section 2 measurement that the Raspberry Pi 4 can make.
-- Waiting on a user (Raspberry Pi 4, 10CL016, piHPSDR): choppy receive
-  audio after a cold boot, cleared by a soft reboot; not seen on 10CL025
-  boards on either Pi, and this project has no 10CL016 board, so the
-  10CL016 image is a suspect. His `rbcat --rate 192` (2026-12-13): after
-  the cold boot 95998 frames/s (half of 192000) and receiver level
-  -98.4 dBFS; after the soft reboot 192010 frames/s and -74.3 dBFS; no
-  resyncs, drops or overruns in either. Kernel log identical both boots:
-  10CL025 image rejected, 10CL016 image configured, same commands and
-  replies. The good boot also had the 10CL025 image rejected, so the
-  fallback is not the cause; both boots configure the FPGA, and they
-  differ only in how long the board had been powered. At most one more
-  ask: a gateware `reload` in the bad state (also a workaround if it
-  works). Our side: read the gateware's start-up (clock, ADC set-up) for
-  anything that depends on time since power-on.
+- Waiting on the owner: whether to send the user the build, or wait for a
+  release; his next boot log shows the 0x04 value either way.
 - Waiting on the board owner: the stage 0 bench session of the
   predistortion plan.
 
 ## Standing decisions
+
+- The driver checks AD9866 register 0x04 after every gateware load and
+  repairs it (restart, then reload) rather than reloading blindly on
+  every cold boot (owner, 2026-12-13): costs nothing on a healthy board
+  and its log line confirms or rules out the cause.
 
 - C++20 throughout; C only in the kernel module and the ABI header.
 - Unit tests on every component with 100% line coverage, enforced by the

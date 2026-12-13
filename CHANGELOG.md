@@ -5,6 +5,12 @@ packages carry the same number.
 
 ## Unreleased
 
+- Driver: after each gateware load it reads back AD9866 register 0x04,
+  which sets the radio's 76.8 MHz clock, logs it, and repairs a wrong
+  value (the AD9866 start-up again, then the gateware again). A user's
+  10CL016 board on a Raspberry Pi 4 received at half the sample rate
+  after a cold boot until a reboot; a lost write to that register is
+  the suspected cause, not yet confirmed.
 - Users report that the 10CL016 images of 0.8.0, unchanged, receive and
   transmit on 10CL016 boards on a Raspberry Pi 4 and on a 5; this project
   has no 10CL016 board to test on ([CL016](gateware/docs/cl016.md)). The package description names both

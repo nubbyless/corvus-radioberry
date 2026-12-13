@@ -25,6 +25,13 @@ On a Raspberry Pi 4, "the PCM block is enabled for audio" in the kernel
 log means `dtparam=i2s=on` or an audio overlay is in `config.txt`: remove
 it and reboot.
 
+## Receive runs at half speed
+
+`rbcat` reports half the frame rate it asked for. The kernel log's line
+"AD9866 register 0x04 is ..." should read 0x36. The driver repairs any
+other value by itself; "is still" means the repair failed: reboot, and
+report the log.
+
 ## Receive stops
 
 `cat /sys/bus/spi/devices/spi0.0/rx_stalled` reads 1 and the log has "RX

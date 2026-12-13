@@ -11,7 +11,10 @@
   low or leaves CONF_DONE low; the `fpga` parameter fixes the choice), and polls the image's status over SPI
   until it reports the AD9866 set up and the radio running. It then
   checks the image's ID and CAPS registers (the right image for this
-  board) and starts the transport. Any failure unwinds completely.
+  board), reads back AD9866 register 0x04 (0x36 once the radio's clock
+  is 76.8 MHz; if not, it runs the image's AD9866 start-up again, then
+  loads the image again) and starts the transport. Any failure unwinds
+  completely. A sysfs `reload` does the same.
 - Control is the images' framed protocol
   ([rb_frame.h](../kernel/rb_frame.h),
   [gateware/docs/interfaces.md](../../gateware/docs/interfaces.md)): 8-byte
