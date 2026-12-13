@@ -34,7 +34,21 @@ item is removed from here and recorded at the top of
   rate, sysfs reload logs the check; restore the packaged module. The
   repair path cannot be forced on our 10CL025 board; the user's next
   boot log confirms or rules out the cause.
+- CI reliability and the docs rationalisation (owner, 2026-12-13) are
+  squashed into develop; owed: GitHub CI green on develop. The test
+  fixes: run rides on the last register sent (soapy "receive streams"),
+  eight timing races found by reading, and the idle-wake test, whose
+  General packet could wake the main thread before the Protocol 2 wake
+  (daemon.cpp's wake line uncovered on 1ffdc4b). Coverage build with
+  SoapySDR on, on a cluster Pi: 390 tests pass, lines 100%, format ok.
+  Left: the protoprobe rate-tolerance tests (the feeder catches up).
+  Docs: every doc and LLMS.yaml checked against the code; rpi5-pio.qsf
+  says SEED 3 as provenance does, and a Quartus build of it reproduces
+  the committed image byte for byte.
 - Next: any section 2 measurement that the Raspberry Pi 4 can make.
+- Waiting on the owner: the reply to the user asking about a 100 Hz offset
+  (drafted: frequency_ppm 0 first; the original software had no
+  correction of its own, only the client's).
 - Waiting on the owner: whether to send the user the build, or wait for a
   release; his next boot log shows the 0x04 value either way.
 - Waiting on the board owner: the stage 0 bench session of the
@@ -129,6 +143,8 @@ item is removed from here and recorded at the top of
 - Installed `frequency_ppm: 22.9` stays the default (board owner,
   2026-12-12); it is one board's figure, so the docs say every board must
   be calibrated.
+- CI must pass reliably (owner, 2026-12-13): a flaky failure is a bug,
+  found by reading and fixed, never retried.
 - Tests run once. A race or timing fault is found by reading the code and
   shown by a test that forces it (fails without the fix, passes with it);
   where it cannot be forced, the missing seam is the work. Rerunning a

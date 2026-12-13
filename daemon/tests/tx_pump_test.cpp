@@ -99,7 +99,12 @@ TEST_CASE("the TX pump blocks on an empty ring until a block or stop", "[tx]") {
     });
     REQUIRE(rig.pump.step(rig.stop));  // waits, then returns
     producer.join();
-    REQUIRE(rig.pump.step(rig.stop));
+    // The first step either took the block, or woke before it was pushed
+    // (the test thread reached it late, or the wait woke early). Step again
+    // only if it is still queued: a step on an empty ring would wait for ever.
+    if (!rig.ring.empty()) {
+        REQUIRE(rig.pump.step(rig.stop));
+    }
     CHECK(rig.pump.blocks() == 1);
 
     rig.stop = true;

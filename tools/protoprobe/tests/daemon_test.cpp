@@ -172,7 +172,11 @@ TEST_CASE("p1probe sees radioberryd busy with another client", "[protoprobe][dae
         App a;
         a.run(Protocol::kOne, {"--port", port, "--seconds", "4", "--tolerance", "100"});
     });
-    std::this_thread::sleep_for(500ms);
+    // Wait until it owns the radio, however slow it is to start.
+    for (int i = 0; i < 400 && !r.daemon.session().owner(); ++i) {
+        std::this_thread::sleep_for(5ms);
+    }
+    REQUIRE(r.daemon.session().owner());
     App second;
     CHECK(second.run(Protocol::kOne, {"--port", port}) == kExitFailed);
     CHECK(second.out.str().find("streaming to another client") != std::string::npos);

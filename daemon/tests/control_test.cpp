@@ -3,6 +3,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <stdexcept>
+#include <vector>
 
 using radioberry::Command;
 using radioberry::daemon::Control;
@@ -98,6 +99,30 @@ TEST_CASE("the transmit bits and run are stamped on every command", "[control]")
     control.set_transmit({false, true, false});
     control.set_run(false);
     CHECK_FALSE(control.next());
+}
+
+TEST_CASE("run goes out on the last register sent, whichever that is", "[control]") {
+    Control control;
+    // A radio's start: the general register, then the others.
+    control.set(reg(0x00, 0x00));
+    control.set(reg(0x02, 7074000));
+    control.set(reg(0x0a, 0x40));
+    // A stream activates before any has gone out: the new general value
+    // keeps its place at the front.
+    control.set(reg(0x00, 0x18));
+    std::vector<Command> sent;
+    while (const auto c = control.next()) {
+        sent.push_back(*c);
+    }
+    REQUIRE(sent.size() == 3);
+    CHECK(sent[0].address == 0x00);
+    CHECK(sent[0].data == 0x18);
+    CHECK(sent[0].flags == 0);
+    control.set_run(true);
+    const auto carrier = control.next();
+    REQUIRE(carrier);
+    CHECK(carrier->address == 0x0a);
+    CHECK(carrier->flags == Command::kRun);
 }
 
 TEST_CASE("safe clears the transmit bits and sends 0x09 first, hazards cleared", "[control]") {

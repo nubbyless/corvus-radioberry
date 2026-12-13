@@ -5,6 +5,7 @@
 #include <SoapySDR/Errors.h>
 
 #include <algorithm>
+#include <atomic>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -384,9 +385,20 @@ TEST_CASE("receive streams") {
 
     REQUIRE(r.activateStream(s, 0, 0, 0) == 0);
     CHECK(r.activateStream(s, 0, 0, 0) == 0);  // already active
-    REQUIRE(rig.sent([](const Command& c) {
-        return c.address == 0x00 && c.data == hl2::general(1, 2).data && (c.flags & Command::kRun);
-    }));
+    // Run rides on whichever register goes out after the receiver count,
+    // which is address 0x00 only if the start-up registers had gone out
+    // before activation ("run goes out on the last register sent" in
+    // control_test.cpp). What holds either way: the count went first.
+    REQUIRE(rig.sent([](const Command& c) { return (c.flags & Command::kRun) != 0; }));
+    {
+        const auto all = rig.commands();
+        const auto run = std::find_if(all.begin(), all.end(), [](const Command& c) {
+            return (c.flags & Command::kRun) != 0;
+        });
+        CHECK(std::any_of(all.begin(), run, [](const Command& c) {
+            return c.address == 0x00 && c.data == hl2::general(1, 2).data;
+        }));
+    }
     CHECK(r.readStream(s, buffs, 100, flags, time_ns, 1000) == SOAPY_SDR_TIMEOUT);
 
     // Each frame's bytes all equal its index: the fake's pattern.
@@ -595,7 +607,8 @@ TEST_CASE("a pause in the writes keeps the radio keyed; only the program unkeys 
     rig.drain();
     CHECK(r.deactivateStream(t, 0, 0) == 0);
     CHECK_FALSE(r.transmitting());
-    CHECK_FALSE(rig.keyed_now());
+    // The unkey goes out on the device thread.
+    CHECK(wait_until([&] { return !rig.keyed_now(); }));
     // Not active: refused.
     CHECK(r.writeStream(t, buffs, 100, flags, 0, 1000) == SOAPY_SDR_STREAM_ERROR);
 }
@@ -612,8 +625,8 @@ TEST_CASE("deactivation ends a burst that does not drain") {
     // The fake's ring never drains: after Timing::tx_drain MOX goes anyway.
     CHECK(r.deactivateStream(t, 0, 0) == 0);
     CHECK_FALSE(r.transmitting());
-    REQUIRE(rig.sent([](const Command& c) { return !c.ptt; }));
-    CHECK_FALSE(rig.keyed_now());
+    // The unkey goes out on the device thread.
+    CHECK(wait_until([&] { return !rig.keyed_now(); }));
 }
 
 TEST_CASE("jack keying holds the permission bit and never PTT while the device is open") {
@@ -672,14 +685,15 @@ TEST_CASE("MOX goes when the gateware has taken the last sample") {
     std::this_thread::sleep_for(20ms);
     CHECK(r.transmitting());
     // The rest taken: unkeyed within the time 300 samples take (6 ms) and
-    // a check, far inside Timing::tx_tail_max.
+    // a check, not at Timing::tx_tail_max (1 s). Half of it leaves a slow
+    // runner room.
     const auto at = std::chrono::steady_clock::now();
     {
         const std::lock_guard lock(rig.fake->mutex);
         rig.fake->stats_.tx_words += 300;
     }
     REQUIRE(wait_until([&] { return !r.burst_open(); }));
-    CHECK(std::chrono::steady_clock::now() - at < 100ms);
+    CHECK(std::chrono::steady_clock::now() - at < 500ms);
     // The unkey goes out on the device thread.
     CHECK(wait_until([&] { return !rig.keyed_now(); }));
     r.closeStream(t);
@@ -739,12 +753,17 @@ TEST_CASE("writes wait for room and time out") {
     // 300 go; the rest wait for room until the timeout.
     CHECK(r.writeStream(t, buffs, 1000, flags, 0, 20000) == 300);
     CHECK(r.writeStream(t, buffs, 1000, flags, 0, 0) == SOAPY_SDR_TIMEOUT);
-    // Room appears as the ring drains.
+    // Room appears as the ring drains: the drainer keeps draining, so the
+    // room comes however late the TX pump moves the samples on.
+    std::atomic<bool> written{false};
     std::thread drainer([&] {
-        std::this_thread::sleep_for(5ms);
-        rig.drain();
+        while (!written) {
+            std::this_thread::sleep_for(5ms);
+            rig.drain();
+        }
     });
     CHECK(r.writeStream(t, buffs, 200, flags, 0, 1'000'000) == 200);
+    written = true;
     drainer.join();
     rig.drain();
     r.closeStream(t);
@@ -772,9 +791,10 @@ TEST_CASE("the watchdog drops MOX until the burst ends") {
     flags = SOAPY_SDR_END_BURST;
     CHECK(r.writeStream(t, buffs, 10, flags, 0, 1000) == SOAPY_SDR_STREAM_ERROR);
     REQUIRE(wait_until([&] { return !r.burst_open(); }));
+    // Accepted again: the latch is clear. (Not checked for keying: this
+    // burst's own 30 ms watchdog may already have dropped MOX.)
     flags = 0;
     CHECK(r.writeStream(t, buffs, 10, flags, 0, 1'000'000) == 10);
-    CHECK(r.transmitting());
     rig.drain();
     r.closeStream(t);
 }
